@@ -19,7 +19,6 @@ functions/serviceAccount*.json
 node_modules/
 frontend/node_modules/
 frontend/dist/
-data/
 backend/.venv/
 **/__pycache__/
 *.py[cod]
