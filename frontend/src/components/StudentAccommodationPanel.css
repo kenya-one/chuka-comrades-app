@@ -1,0 +1,58 @@
+.student-accommodation-panel{display:grid;gap:15px;margin:0 0 19px;padding:19px;border:1px solid #dce7dd;border-radius:15px;background:linear-gradient(145deg,#fff,#f9fcf9);box-shadow:0 10px 28px #173d2508}
+.student-accommodation-panel>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.student-accommodation-panel>header>div{display:grid;gap:4px}
+.student-accommodation-panel>header h2{margin:0;color:#1e3b28;font-size:19px}
+.student-accommodation-panel>header p{margin:0;color:#758278;font-size:10px;line-height:1.5}
+.student-accommodation-panel>header .outline-button{min-height:35px;padding:0 11px;font-size:9px}
+.student-accommodation-message{margin:0;padding:10px 12px;border-radius:9px;font-size:9px;line-height:1.5}
+.student-accommodation-message.error{border:1px solid #efd4d1;background:#fff5f3;color:#963b34}
+.student-accommodation-message.success{border:1px solid #cfe5d2;background:#f0f8f1;color:#286b3c}
+.student-accommodation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.student-room-assignment{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:13px;border:1px solid #e2eae2;border-radius:12px;background:#fff}
+.student-room-assignment>div:first-child{display:grid;align-content:start;justify-items:start;gap:4px}
+.student-room-assignment h3{margin:2px 0 0;color:#284832;font-size:12px}
+.student-room-assignment p{margin:0;color:#78857b;font-size:9px;line-height:1.4}
+.student-room-number-card{display:grid;min-width:78px;align-content:center;justify-items:center;gap:3px;padding:8px 11px;border:1px solid #d4e5d5;border-radius:10px;background:#eff7f0}
+.student-room-number-card small,.student-room-costs small{color:#758278;font-size:7px;font-weight:850;letter-spacing:.4px}
+.student-room-number-card strong{color:#236638;font-size:18px;overflow-wrap:anywhere}
+.student-room-costs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:9px;border-top:1px solid #edf1ed}
+.student-room-costs>span{display:grid;gap:3px}
+.student-room-costs b{color:#405b46;font-size:9px}
+.student-roommates{grid-column:1/-1;padding:8px 9px;border-radius:8px;background:#f3f7f3}
+.student-roommates strong{color:#496451}
+.student-accommodation-status{display:inline-flex;align-self:start;width:max-content;padding:4px 7px;border-radius:20px;background:#edf1ed;color:#637167;font-size:7px;font-weight:900;letter-spacing:.4px;text-transform:uppercase}
+.student-accommodation-status.active,.student-accommodation-status.confirmed,.student-accommodation-status.resolved,.student-accommodation-status.approved{background:#e8f4e9;color:#2d7042}
+.student-accommodation-status.pending,.student-accommodation-status.reported,.student-accommodation-status.open,.student-accommodation-status.escalated{background:#fff4dc;color:#886623}
+.student-accommodation-status.declined,.student-accommodation-status.rejected{background:#fff0ed;color:#a84e42}
+.student-accommodation-status.in_progress{background:#edf3ff;color:#3e649d}
+.student-accommodation-actions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.student-accommodation-form{display:grid;align-content:start;gap:9px;padding:13px;border:1px solid #e2eae2;border-radius:12px;background:#fff}
+.student-accommodation-form h3{margin:0;color:#294a34;font-size:12px}
+.student-accommodation-form>p{margin:-5px 0 0;color:#7b887e;font-size:8px;line-height:1.5}
+.student-accommodation-form label{display:grid;gap:5px;color:#516054;font-size:8px;font-weight:800}
+.student-accommodation-form input,.student-accommodation-form select,.student-accommodation-form textarea{width:100%;min-height:35px;padding:8px 9px;border:1px solid #dce6dc;border-radius:8px;background:#fff;color:#294a34;font:500 9px 'DM Sans',sans-serif}
+.student-accommodation-form textarea{resize:vertical}
+.student-accommodation-two-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.student-accommodation-form .primary-button{justify-self:start;min-height:35px;padding:0 11px;font-size:9px}
+.student-accommodation-records{display:grid;gap:7px;padding-top:12px;border-top:1px solid #e8eee8}
+.student-accommodation-records h3{margin:0;color:#294a34;font-size:11px}
+.student-accommodation-records>article{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid #eaf0ea;border-radius:9px;background:#fbfdfb}
+.student-roommate-invitations{display:grid;gap:8px;margin-top:14px;padding:14px;border:1px solid #dce9dd;border-radius:12px;background:#f8fbf8}
+.student-roommate-invitations h3,.student-roommate-invitations p{margin:0}
+.student-roommate-invitations h3{color:#294a34;font-size:13px}
+.student-roommate-invitations>p{color:#77867a;font-size:9px;line-height:1.5}
+.student-roommate-invitations>article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border:1px solid #e2eae2;border-radius:9px;background:#fff}
+.student-roommate-invitations>article>div:first-child{display:grid;gap:4px}
+.student-roommate-invitations>article strong{color:#34563b;font-size:10px}
+.student-roommate-invitations>article small{color:#819083;font-size:9px}
+.student-roommate-invitations>article>div:last-child{display:flex;gap:6px}
+.student-roommate-invitations .primary-button,.student-roommate-invitations .outline-button{min-height:31px;padding:0 9px;font-size:9px}
+.student-accommodation-records>article>div{display:grid;gap:3px;min-width:0}
+.student-accommodation-records>article strong{color:#405b46;font-size:9px}
+.student-accommodation-records>article small{color:#78867a;font-size:8px;line-height:1.4;overflow-wrap:anywhere}
+.student-accommodation-records>p,.student-accommodation-empty{margin:0;color:#7b887e;font-size:9px;line-height:1.55}
+.student-accommodation-empty{display:grid;min-height:135px;align-content:center;justify-items:center;gap:6px;padding:16px;border:1px dashed #d8e4d9;border-radius:11px;background:#fbfdfb;text-align:center}
+.student-accommodation-empty>span{display:grid;width:34px;height:34px;place-items:center;border-radius:11px;background:#edf6ee;color:#397a4d;font-size:18px}
+.student-accommodation-empty h3{margin:0;color:#294a34;font-size:11px}
+.student-accommodation-empty p{max-width:360px;margin:0;color:#78867a;font-size:8px;line-height:1.5}
+@media(max-width:680px){.student-accommodation-grid,.student-accommodation-actions-grid{grid-template-columns:1fr}.student-accommodation-panel{padding:14px}.student-accommodation-panel>header{align-items:flex-start}.student-accommodation-panel>header h2{font-size:17px}}

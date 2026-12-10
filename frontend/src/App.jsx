@@ -13,15 +13,20 @@ import {
   signOut as firebaseSignOut,
   updateProfile,
   updatePassword,
+  verifyBeforeUpdateEmail,
 } from 'firebase/auth'
 import { supabase } from './lib/supabase'
 import { auth, googleProvider } from './lib/firebase'
 import Preloader from './components/Preloader'
 import CommunityFeed from './components/CommunityFeed'
+import DigitalTwinPage from './components/DigitalTwinPage'
 import SokoPage from './components/SokoPage'
 import SokoWhatsAppAgentAdmin from './components/SokoWhatsAppAgentAdmin'
 import EventsWhatsAppAgentAdmin from './components/EventsWhatsAppAgentAdmin'
 import WhatsAppHelper from './components/WhatsAppHelper'
+import LandlordDashboard from './components/LandlordDashboard'
+import StudentAccommodationPanel from './components/StudentAccommodationPanel'
+import AccommodationManagerDashboard from './components/AccommodationManagerDashboard'
 import { GoogleMapsLogo, WhatsAppLogo } from './components/BrandLogos'
 import { CHUKA_COURSE_DIRECTORY_URL, CHUKA_DEPARTMENTS, CHUKA_PROGRAMMES } from './data/chukaPrograms'
 import './App.css'
@@ -54,6 +59,7 @@ function GoogleMark() {
 function NavIcon({ name }) {
   const icons = {
     community: <><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3.5 20v-1.5A5.5 5.5 0 0 1 9 13h.5a5.5 5.5 0 0 1 5.5 5.5V20M15 14a4.5 4.5 0 0 1 5.5 4.4V20"/></>,
+    map: <><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></>,
     events: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h6"/></>,
     tickets: <><path d="M4 5h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6V6a1 1 0 0 1 1-1Z"/><path d="M13 8v2M13 14v2"/></>,
     organizer: <><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></>,
@@ -70,6 +76,7 @@ const APP_ACCOUNT_API_URL = import.meta.env.VITE_APP_ACCOUNT_API_URL || STUDENT_
 const LANDLORD_API_URL = import.meta.env.VITE_LANDLORD_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'landlord.php')
 const LANDLORD_ADMIN_API_URL = import.meta.env.VITE_LANDLORD_ADMIN_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'landlord_admin.php')
 const LANDLORD_HOSTELS_API_URL = import.meta.env.VITE_LANDLORD_HOSTELS_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'landlord_hostels.php')
+const LANDLORD_MANAGEMENT_API_URL = import.meta.env.VITE_LANDLORD_MANAGEMENT_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'hostel_management.php')
 const PUBLIC_HOSTELS_API_URL = import.meta.env.VITE_PUBLIC_HOSTELS_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'hostel_public.php')
 
 async function authenticatedApiFetch(url, options = {}) {
@@ -104,7 +111,7 @@ async function landlordRequest(method = 'GET', payload = null) {
 async function landlordAdminRequest(method = 'GET', payload = null, query = '') {
   const response = await authenticatedApiFetch(`${LANDLORD_ADMIN_API_URL}${query}`, { method, headers: payload ? { 'Content-Type': 'application/json' } : {}, ...(payload ? { body: JSON.stringify(payload) } : {}) })
   const result = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(result.error || 'The landlord activation portal could not complete that request.')
+  if (!response.ok) throw new Error(result.error || 'The accommodation manager portal could not complete that request.')
   return result
 }
 
@@ -115,6 +122,13 @@ async function landlordHostelsRequest(method = 'GET', payload = null, query = ''
   return result
 }
 
+async function landlordManagementRequest(method = 'GET', payload = null, query = '') {
+  const response = await authenticatedApiFetch(`${LANDLORD_MANAGEMENT_API_URL}${query}`, { method, headers: payload ? { 'Content-Type': 'application/json' } : {}, ...(payload ? { body: JSON.stringify(payload) } : {}) })
+  const result = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error(result.error || 'The accommodation dashboard could not load its records.')
+  return result
+}
+
 async function publicHostelsRequest() {
   const response = await authenticatedApiFetch(PUBLIC_HOSTELS_API_URL)
   const result = await response.json().catch(() => ({}))
@@ -122,10 +136,18 @@ async function publicHostelsRequest() {
   return result
 }
 
-function HostelListingCard({ hostel }) {
+function HostelListingCard({ hostel, allowRequest = false }) {
   const photos = hostel.photos || []
   const photoTrack = useRef(null)
   const [activePhotoIndex, setActivePhotoIndex] = useState(0)
+  const [requestOpen, setRequestOpen] = useState(false)
+  const [requestRoomType, setRequestRoomType] = useState('')
+  const [requestRoomNumber, setRequestRoomNumber] = useState('')
+  const [requestMessage, setRequestMessage] = useState('')
+  const [groupRegistrationText, setGroupRegistrationText] = useState('')
+  const [requestBusy, setRequestBusy] = useState(false)
+  const [requestNotice, setRequestNotice] = useState('')
+  const [requestError, setRequestError] = useState('')
   const hostelAmenities = Object.entries(hostel.amenities || {})
   const includedAmenities = hostelAmenities.filter(([, status]) => status === 'included')
   const extraAmenities = hostelAmenities.filter(([, status]) => status === 'extra')
@@ -138,22 +160,35 @@ function HostelListingCard({ hostel }) {
     track.scrollTo({ left: nextIndex * track.clientWidth, behavior: 'smooth' })
     setActivePhotoIndex(nextIndex)
   }
+  async function submitRoomRequest(event) {
+    event.preventDefault()
+    setRequestBusy(true); setRequestError(''); setRequestNotice('')
+    try {
+      const groupRegistrations = groupRegistrationText.split(/[\r\n,;]+/).map((value) => value.trim()).filter(Boolean)
+      const result = await landlordManagementRequest('POST', { action: 'request_room', hostel_id: hostel.id, room_type: requestRoomType, room_number: requestRoomNumber, group_registrations: groupRegistrations, message: requestMessage })
+      setRequestNotice(result.message || 'Your room request was sent to the landlord.')
+      setRequestOpen(false)
+    } catch (submitError) { setRequestError(submitError.message || 'Could not send this room request.') }
+    finally { setRequestBusy(false) }
+  }
   return <article className="public-hostel-card">
     <div className="public-hostel-gallery"><div className="public-hostel-photos" ref={photoTrack} onScroll={(event) => { const width = event.currentTarget.clientWidth; if (width) setActivePhotoIndex(Math.round(event.currentTarget.scrollLeft / width)) }}>{photos.length ? photos.map((photo, index) => <img key={photo.id || photo.name} src={photo.url} alt={`${hostel.hostel_name} accommodation photo ${index + 1}`} loading="lazy"/>) : <div className="public-hostel-photo-empty"><span>⌂</span><small>Hostel photo coming soon</small></div>}</div>{photos.length > 1 && <button className="public-hostel-next-photo" type="button" onClick={viewAnotherPhoto} aria-label={`View another image of ${hostel.hostel_name}`}><span aria-hidden="true">▧</span> View another image <small>{activePhotoIndex + 1} / {photos.length}</small></button>}</div>
     <div className="public-hostel-content"><div className="public-hostel-title"><div><span className="event-category">CHUKA COMRADES HOSTEL</span><h3>{hostel.hostel_name}</h3><p>{hostel.area} · Near {hostel.landmark}</p></div>{hostel.walking_minutes > 0 && <span className="hostel-walk-time"><span className="hostel-walking-person" aria-hidden="true">🚶</span>{hostel.walking_minutes} min walk</span>}</div>
       {hostel.description && <p className="public-hostel-description">{hostel.description}</p>}
-      <div className="public-hostel-rooms">{(hostel.rooms || []).map((room, index) => <div key={`${room.type}-${index}`}><span className="room-type-name">{room.type}</span><strong>KSh {Number(room.rent_kes || 0).toLocaleString()} <small>/ {room.period}</small></strong><span className={`room-availability-count${Number(room.available_rooms) === 0 ? ' sold-out' : ''}`}><b>{Number(room.available_rooms || 0)}</b><span>{Number(room.available_rooms) === 1 ? 'room available' : 'rooms available'}</span></span><small className="room-total-count">of {Number(room.total_rooms || 0)} total rooms</small></div>)}</div>
+      <div className="public-hostel-rooms">{(hostel.rooms || []).map((room, index) => <div key={`${room.type}-${index}`}><span className="room-type-name">{room.type}</span><strong>KSh {Number(room.rent_kes || 0).toLocaleString()} <small>/ {room.period}</small></strong><span className="room-type-deposit">Deposit: {Number(room.deposit_kes ?? hostel.deposit_kes ?? 0) > 0 ? `KSh ${Number(room.deposit_kes ?? hostel.deposit_kes).toLocaleString()}` : 'Not listed'}</span><span className={`room-availability-count${Number(room.available_rooms) === 0 ? ' sold-out' : ''}`}><b>{Number(room.available_rooms || 0)}</b><span>{Number(room.available_rooms) === 1 ? 'room available' : 'rooms available'}</span></span><small className="room-total-count">of {Number(room.total_rooms || 0)} total rooms</small>{Array.isArray(room.available_room_labels) && <details className="public-room-inventory"><summary>View available room numbers</summary>{room.available_room_labels.length ? <div>{room.available_room_labels.map((item) => <span key={item.room_number}>{item.room_number}{item.spaces_available > 1 ? ` · ${item.spaces_available} spaces` : ''}</span>)}</div> : <p>No room numbers are currently available for this type.</p>}</details>}</div>)}</div>
       <section className="public-hostel-amenities"><h4>Facilities &amp; what’s provided</h4><div className="public-hostel-amenity-group"><strong>Included in rent</strong>{includedAmenities.length ? <div>{includedAmenities.map(([key]) => <span className="amenity-included" key={key}><b aria-hidden="true">✓</b>{amenityLabels[key] || key}</span>)}</div> : <small>None listed</small>}</div><div className="public-hostel-amenity-group"><strong>Available at extra cost</strong>{extraAmenities.length ? <div>{extraAmenities.map(([key]) => <span className="amenity-extra" key={key}><b aria-hidden="true">＋</b>{amenityLabels[key] || key}</span>)}</div> : <small>None listed</small>}</div>{unavailableAmenities.length > 0 && <div className="public-hostel-amenity-group"><strong>Not provided</strong><div>{unavailableAmenities.map(([key]) => <span className="amenity-unavailable" key={key}>{amenityLabels[key] || key}</span>)}</div></div>}</section>
-      <div className="public-hostel-actions"><a className="hostel-maps-link" href={hostel.location_url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${hostel.hostel_name} in Google Maps`}><GoogleMapsLogo size={23} className="hostel-maps-mark"/><strong>Google Maps</strong><span aria-hidden="true">↗</span></a>{hostel.phone && <a className="primary-button hostel-contact-link" href={`tel:${hostel.phone}`}>Contact landlord</a>}</div>
+      <div className="public-hostel-actions"><a className="hostel-maps-link" href={hostel.location_url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${hostel.hostel_name} in Google Maps`}><GoogleMapsLogo size={23} className="hostel-maps-mark"/><strong>Google Maps</strong><span aria-hidden="true">↗</span></a>{hostel.phone && <a className="primary-button hostel-contact-link" href={`tel:${hostel.phone}`}>Contact landlord</a>}{allowRequest && <button className="outline-button hostel-request-button" type="button" onClick={() => { setRequestOpen((open) => !open); setRequestError(''); setRequestNotice('') }}>{requestOpen ? 'Close request' : 'Request a room'}</button>}</div>
+      {requestNotice && <p className="hostel-request-notice" role="status">{requestNotice}</p>}
+      {requestOpen && <form className="hostel-request-form" onSubmit={submitRoomRequest}><strong>Request a room at {hostel.hostel_name}</strong><label>Room type<select required value={requestRoomType} onChange={(event) => { setRequestRoomType(event.target.value); setRequestRoomNumber('') }}><option value="">Choose a room type</option>{(hostel.rooms || []).filter((room) => Number(room.available_rooms) > 0 && Array.isArray(room.available_room_labels)).map((room, index) => <option value={room.type} key={`${room.type}-${index}`}>{room.type} · {Number(room.available_rooms)} rooms available · KSh {Number(room.rent_kes || 0).toLocaleString()}/{room.period} · Deposit {Number(room.deposit_kes ?? hostel.deposit_kes ?? 0) ? `KSh ${Number(room.deposit_kes ?? hostel.deposit_kes).toLocaleString()}` : 'not listed'}{Number(room.sharing_capacity) > 1 ? ` · up to ${room.sharing_capacity} sharing` : ''}</option>)}</select></label>{requestRoomType && <label>Exact room<select required value={requestRoomNumber} onChange={(event) => setRequestRoomNumber(event.target.value)}><option value="">Choose an available room number</option>{(hostel.rooms || []).find((room) => room.type === requestRoomType)?.available_room_labels?.map((item) => <option key={item.room_number} value={item.room_number}>{item.room_number} · {item.spaces_available} space{item.spaces_available === 1 ? '' : 's'} open</option>)}</select></label>}<label>Roommates’ registration numbers (optional)<textarea rows="2" value={groupRegistrationText} onChange={(event) => setGroupRegistrationText(event.target.value)} placeholder="One registration number per line"/><small>Each roommate must accept the invitation. The group must fit in the selected room.</small></label><label>Note to landlord (optional)<textarea maxLength="1200" rows="2" value={requestMessage} onChange={(event) => setRequestMessage(event.target.value)} placeholder="When you expect to move in or a question about the room"/></label>{requestError && <p className="hostel-request-error" role="alert">{requestError}</p>}<button className="primary-button" disabled={requestBusy || !requestRoomType || !requestRoomNumber}>{requestBusy ? 'Sending request…' : 'Send room request'}</button></form>}
     </div>
-    <aside className="public-hostel-side-info"><div className="public-hostel-deposit"><span>DEPOSIT</span><strong>{Number(hostel.deposit_kes) > 0 ? `KSh ${Number(hostel.deposit_kes).toLocaleString()}` : 'Not listed'}</strong></div><section className="public-hostel-house-rules"><h4>House rules</h4><p>{hostel.house_rules || 'No house rules have been added yet.'}</p></section></aside>
+    <aside className="public-hostel-side-info"><section className="public-hostel-house-rules"><h4>House rules</h4><p>{hostel.house_rules || 'No house rules have been added yet.'}</p></section></aside>
   </article>
 }
 
 function HostelBrowse({ hostels, loading, error, onRetry }) {
   return <section className="public-hostels-browser"><div className="public-hostels-heading"><div><span className="eyebrow">CHUKA COMRADES ACCOMMODATION</span><h2>Hostels near Chuka University</h2><p>Browse current listings from verified landlords. Check room availability and contact the landlord directly.</p></div><button className="outline-button" type="button" onClick={onRetry} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh listings'}</button></div>
     {error && <div className="hub-empty-card public-hostels-error"><h3>Listings could not load</h3><p>{error}</p><button type="button" className="primary-button" onClick={onRetry}>Try again</button></div>}
-    {loading && hostels.length === 0 ? <p className="hub-empty">Loading verified hostel listings…</p> : !error && hostels.length === 0 ? <div className="hub-empty-card"><span className="hub-empty-icon">⌂</span><h3>No hostels listed yet</h3><p>Verified landlord listings will appear here once published.</p></div> : <div className="public-hostel-grid">{hostels.map((hostel) => <HostelListingCard key={hostel.id} hostel={hostel}/>)}</div>}
+    {loading && hostels.length === 0 ? <p className="hub-empty">Loading verified hostel listings…</p> : !error && hostels.length === 0 ? <div className="hub-empty-card"><span className="hub-empty-icon">⌂</span><h3>No hostels listed yet</h3><p>Verified landlord listings will appear here once published.</p></div> : <div className="public-hostel-grid">{hostels.map((hostel) => <HostelListingCard key={hostel.id} hostel={hostel} allowRequest/>)}</div>}
   </section>
 }
 
@@ -605,6 +640,8 @@ function App() {
   const [authAccountType, setAuthAccountType] = useState('user')
   const pendingAccountTypeRef = useRef('user')
   const pendingAuthModeRef = useRef('signin')
+  const managerPortalRequestedRef = useRef(false)
+  const [managerPortalLogin, setManagerPortalLogin] = useState(false)
   const [appAccountType, setAppAccountType] = useState('user')
   const [isAccommodationManager, setIsAccommodationManager] = useState(false)
   const [email, setEmail] = useState('')
@@ -624,12 +661,22 @@ function App() {
   const [photoFile, setPhotoFile] = useState(null)
   const [profileSaved, setProfileSaved] = useState(false)
   const [landlordApplication, setLandlordApplication] = useState(null)
+  const [landlordProfile, setLandlordProfile] = useState({ fullName: '', email: '', phone: '', whatsappNumber: '', avatarUrl: '' })
+  const [landlordProfileOpen, setLandlordProfileOpen] = useState(false)
+  const [landlordProfileFile, setLandlordProfileFile] = useState(null)
+  const [landlordProfilePhotoPreview, setLandlordProfilePhotoPreview] = useState('')
+  const [landlordProfileBusy, setLandlordProfileBusy] = useState(false)
   const [landlordForm, setLandlordForm] = useState({ phone: '', hostelName: '', area: '', landmark: '', locationUrl: '' })
   const [landlordIdFile, setLandlordIdFile] = useState(null)
   const [landlordProofFile, setLandlordProofFile] = useState(null)
   const [landlordSubmitting, setLandlordSubmitting] = useState(false)
   const [landlordHostels, setLandlordHostels] = useState([])
   const [landlordHostelsLoading, setLandlordHostelsLoading] = useState(false)
+  const [landlordDashboard, setLandlordDashboard] = useState(null)
+  const [landlordDashboardLoading, setLandlordDashboardLoading] = useState(false)
+  const [landlordDashboardError, setLandlordDashboardError] = useState('')
+  const [landlordDashboardNotice, setLandlordDashboardNotice] = useState('')
+  const [landlordDashboardBusy, setLandlordDashboardBusy] = useState(false)
   const [landlordHostelBusy, setLandlordHostelBusy] = useState(false)
   const [landlordHostelEditor, setLandlordHostelEditor] = useState(null)
   const [landlordHostelPhotos, setLandlordHostelPhotos] = useState([])
@@ -743,6 +790,10 @@ function App() {
         setAppAccountType('user')
         setIsAccommodationManager(false)
         setLandlordApplication(null)
+        setLandlordProfile({ fullName: '', email: '', phone: '', whatsappNumber: '', avatarUrl: '' })
+        setLandlordProfileOpen(false)
+        setLandlordProfileFile(null)
+        setLandlordProfilePhotoPreview('')
         setProfile({ fullName: '', phone: '', registrationNumber: '', department: '', course: '', yearOfStudy: '', semester: '', whatsappNumber: '', accountType: 'student' })
         return
       }
@@ -763,15 +814,34 @@ function App() {
         }
         setAppAccountType(account?.account_type || 'user')
         setIsAccommodationManager(managerAccess)
+        if (managerPortalRequestedRef.current) {
+          if (!managerAccess || account?.account_type !== 'user') {
+            throw new Error('This account is not authorized for the Student Accommodation Manager portal. Sign in with an authorized manager account.')
+          }
+          setScreen('landlordManager')
+          managerPortalRequestedRef.current = false
+          return
+        }
         if (account?.account_type === 'landlord') {
           const result = await landlordRequest('GET')
           if (cancelled) return
           setLandlordApplication(result.application || null)
+          setLandlordProfile({
+            fullName: result.profile?.full_name || account.full_name || firebaseUser.displayName || '',
+            email: result.profile?.email || firebaseUser.email || '',
+            phone: result.profile?.phone || result.application?.phone || '',
+            whatsappNumber: result.profile?.whatsapp_number || '',
+            avatarUrl: result.profile?.avatar_url || firebaseUser.photoURL || '',
+          })
+          setLandlordProfilePhotoPreview(result.profile?.avatar_url || firebaseUser.photoURL || '')
+          setLandlordProfileOpen(false)
           if (result.application?.status === 'approved') {
             setLandlordHostelsLoading(true)
             try { const listingResult = await landlordHostelsRequest('GET'); if (!cancelled) setLandlordHostels(listingResult.hostels || []) }
             catch (listingError) { if (!cancelled) setError(listingError.message) }
             finally { if (!cancelled) setLandlordHostelsLoading(false) }
+            try { const dashboardResult = await landlordManagementRequest('GET'); if (!cancelled) setLandlordDashboard(dashboardResult) }
+            catch (dashboardError) { if (!cancelled) setLandlordDashboardError(dashboardError.message || 'The accommodation dashboard could not load.') }
           } else { setLandlordHostels([]); setLandlordHostelEditor(null) }
           setLandlordForm({ phone: result.application?.phone || '', hostelName: result.application?.hostel_name || '', area: result.application?.area || '', landmark: result.application?.landmark || '', locationUrl: result.application?.location_url || '' })
           setProfile((current) => ({ ...current, fullName: account.full_name || firebaseUser.displayName || '' }))
@@ -939,7 +1009,7 @@ function App() {
   }, [firebaseUser])
 
   useEffect(() => {
-    if (screen !== 'hostels' && !(screen === 'studentHome' && studentModule === 'hostels')) return undefined
+    if (screen !== 'hostels' && screen !== 'digitalTwin' && !(screen === 'studentHome' && studentModule === 'hostels')) return undefined
     const timer = window.setTimeout(() => { void loadPublicHostels() }, 0)
     return () => window.clearTimeout(timer)
   }, [loadPublicHostels, screen, studentModule])
@@ -1612,6 +1682,24 @@ function App() {
     }
   }
 
+  function openManagerLogin() {
+    managerPortalRequestedRef.current = true
+    setManagerPortalLogin(true)
+    setAuthAccountType('user')
+    setMode('signin')
+    setScreen('signin')
+    clearMessages()
+    setPassword('')
+  }
+
+  function closeManagerLogin() {
+    managerPortalRequestedRef.current = false
+    setManagerPortalLogin(false)
+    setAuthAccountType('user')
+    setMode('signin')
+    clearMessages()
+  }
+
   async function handleGoogleSignIn(accountType = 'user', submitMode = mode, feedback = {}) {
     const reportError = feedback.setError || setError
     const reportNotice = feedback.setNotice || setNotice
@@ -1629,6 +1717,16 @@ function App() {
       reportError(err.message || 'Google sign-in could not be completed.')
     } finally {
       reportBusy(false)
+    }
+  }
+
+  async function notifyLandlordPasswordChanged() {
+    if (appAccountType !== 'landlord') return true
+    try {
+      const result = await landlordRequest('POST', { action: 'password_changed_notification' })
+      return result.notification_sent === true
+    } catch {
+      return false
     }
   }
 
@@ -1659,7 +1757,10 @@ function App() {
       setPasswordLinked(true)
       setLinkPassword('')
       setConfirmLinkPassword('')
-      setNotice('Email and password sign-in is now linked to this Google account.')
+      const notified = await notifyLandlordPasswordChanged()
+      setNotice(appAccountType === 'landlord'
+        ? `Email and password sign-in is now linked.${notified ? ' A security notice was sent to your WhatsApp number.' : ' The WhatsApp security notice could not be delivered.'}`
+        : 'Email and password sign-in is now linked to this Google account.')
     } catch (err) {
       if (err.code === 'auth/email-already-in-use' || err.code === 'auth/credential-already-in-use') {
         setError('That email is already linked to a different Firebase account. Sign in with that account or contact support; accounts cannot be merged automatically.')
@@ -1697,7 +1798,10 @@ function App() {
       setCurrentPassword('')
       setNewPassword('')
       setConfirmNewPassword('')
-      setNotice('Your password has been changed.')
+      const notified = await notifyLandlordPasswordChanged()
+      setNotice(appAccountType === 'landlord'
+        ? `Your password was changed successfully.${notified ? ' A confirmation was sent to your saved WhatsApp number.' : ' The WhatsApp confirmation could not be delivered.'}`
+        : 'Your password has been changed.')
     } catch (err) {
       setError(err.code === 'auth/requires-recent-login'
         ? 'Please sign out and sign back in, then try changing your password again.'
@@ -1739,6 +1843,8 @@ function App() {
     try {
       await firebaseSignOut(auth)
       setScreen('signin')
+      managerPortalRequestedRef.current = false
+      setManagerPortalLogin(false)
       setProfileSaved(false)
       setPassword('')
       setCurrentPassword('')
@@ -1749,6 +1855,9 @@ function App() {
       setPasswordLinked(false)
       setPhotoPreview('')
       setPhotoFile(null)
+      setLandlordProfileOpen(false)
+      setLandlordProfileFile(null)
+      setLandlordProfilePhotoPreview('')
     } catch (err) {
       setError(err.message || 'Sign out failed.')
     } finally {
@@ -1835,6 +1944,58 @@ function App() {
     setError('')
   }
 
+  async function saveLandlordProfile(event) {
+    event.preventDefault()
+    clearMessages()
+    if (!firebaseUser) return
+    const fullName = landlordProfile.fullName.trim()
+    const phone = landlordProfile.phone.trim()
+    const whatsappNumber = landlordProfile.whatsappNumber.trim()
+    const nextEmail = landlordProfile.email.trim()
+    if (!fullName || !phone || !whatsappNumber || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)) {
+      setError('Enter your full name, valid email, phone number, and WhatsApp number.')
+      return
+    }
+    setLandlordProfileBusy(true)
+    let avatarUrl = landlordProfile.avatarUrl || firebaseUser.photoURL || ''
+    try {
+      if (landlordProfileFile) {
+        const extension = landlordProfileFile.name.split('.').pop()?.toLowerCase() || 'jpg'
+        const filePath = `${firebaseUser.uid}/landlord-avatar-${Date.now()}.${extension}`
+        const { error: uploadError } = await supabase.storage.from('avatars').upload(filePath, landlordProfileFile, { upsert: true, contentType: landlordProfileFile.type })
+        if (uploadError) throw uploadError
+        const { data: publicUrl } = supabase.storage.from('avatars').getPublicUrl(filePath)
+        avatarUrl = publicUrl.publicUrl
+      }
+      await updateProfile(firebaseUser, { displayName: fullName, photoURL: avatarUrl || undefined })
+      const result = await landlordRequest('POST', { action: 'update_profile', full_name: fullName, phone, whatsapp_number: whatsappNumber, avatar_url: avatarUrl })
+      setLandlordProfile((current) => ({ ...current, fullName, phone, whatsappNumber, avatarUrl: result.profile?.avatar_url || avatarUrl }))
+      setLandlordProfilePhotoPreview(result.profile?.avatar_url || avatarUrl)
+      setLandlordProfileFile(null)
+      setLandlordForm((current) => ({ ...current, phone }))
+      let emailNotice = ''
+      if (nextEmail.toLowerCase() !== String(firebaseUser.email || '').toLowerCase()) {
+        try {
+          await verifyBeforeUpdateEmail(firebaseUser, nextEmail)
+          emailNotice = ` A verification link was sent to ${nextEmail}; confirm it, then sign in again with the new email.`
+        } catch (emailError) {
+          const detail = emailError.code === 'auth/requires-recent-login'
+            ? ' Sign out and sign back in, then submit the email change again.'
+            : ` Email change could not be started: ${emailError.message || 'try again.'}`
+          setError(`Your name, photo, and contact numbers were saved.${detail}`)
+          setLandlordProfileOpen(false)
+          return
+        }
+      }
+      setNotice(`Your landlord profile has been saved.${emailNotice}`)
+      setLandlordProfileOpen(false)
+    } catch (profileError) {
+      setError(profileError.message || 'We could not save your landlord profile.')
+    } finally {
+      setLandlordProfileBusy(false)
+    }
+  }
+
   async function handleLandlordApplicationSubmit(event) {
     event.preventDefault()
     clearMessages()
@@ -1869,8 +2030,8 @@ function App() {
 
   function newLandlordHostelDraft(hostel = null) {
     setLandlordPreviewOpen(false); setLandlordPreviewPhotoUrls({})
-    setLandlordHostelEditor(hostel ? { ...hostel, rooms: hostel.rooms || [], amenities: hostel.amenities || {} } : {
-      id: null, hostel_name: '', area: landlordApplication?.area || '', landmark: landlordApplication?.landmark || '', walking_minutes: '', location_url: landlordApplication?.location_url || '', description: '', deposit_kes: '', house_rules: '', phone: landlordApplication?.phone || '', show_phone: 0, status: 'published', rooms: [{ type: '', rent_kes: '', period: 'month', total_rooms: '', available_rooms: '' }], amenities: { water: 'none', electricity: 'none', wifi: 'none', security: 'none', bed: 'none', chair: 'none', table: 'none' }, photos: [], new_photos: []
+    setLandlordHostelEditor(hostel ? { ...hostel, rooms: (hostel.rooms || []).map((room) => ({ ...room, deposit_kes: room.deposit_kes ?? hostel.deposit_kes ?? '', sharing_capacity: room.sharing_capacity || 1, identifiers: Array.isArray(room.identifiers) ? room.identifiers : [] })), amenities: hostel.amenities || {} } : {
+      id: null, hostel_name: '', area: landlordApplication?.area || '', landmark: '', walking_minutes: '', location_url: '', description: '', house_rules: '', phone: landlordApplication?.phone || '', show_phone: 0, status: 'published', rooms: [{ type: '', rent_kes: '', deposit_kes: '', sharing_capacity: 1, period: 'month', identifiers: [] }], amenities: { water: 'none', electricity: 'none', wifi: 'none', security: 'none', bed: 'none', chair: 'none', table: 'none' }, photos: [], new_photos: []
     })
     setLandlordHostelPhotos([])
     setError(''); setNotice('')
@@ -1915,6 +2076,7 @@ function App() {
     try {
       await landlordHostelsRequest('POST', { ...landlordHostelEditor, new_photos: landlordHostelPhotos })
       const updated = await landlordHostelsRequest('GET'); setLandlordHostels(updated.hostels || []); setLandlordHostelEditor(null); setLandlordHostelPhotos([])
+      await refreshLandlordDashboard()
       setNotice('Hostel listing saved successfully.')
     } catch (requestError) { setError(requestError.message || 'Could not save this hostel listing.') }
     finally { setLandlordHostelBusy(false) }
@@ -1922,8 +2084,28 @@ function App() {
 
   async function toggleLandlordHostel(hostel) {
     setLandlordHostelBusy(true); clearMessages()
-    try { await landlordHostelsRequest('POST', { ...hostel, status: hostel.status === 'published' ? 'hidden' : 'published', new_photos: [] }); const updated = await landlordHostelsRequest('GET'); setLandlordHostels(updated.hostels || []); setNotice(hostel.status === 'published' ? 'Hostel listing hidden.' : 'Hostel listing published.') }
+    try { await landlordHostelsRequest('POST', { ...hostel, status: hostel.status === 'published' ? 'hidden' : 'published', new_photos: [] }); const updated = await landlordHostelsRequest('GET'); setLandlordHostels(updated.hostels || []); await refreshLandlordDashboard(); setNotice(hostel.status === 'published' ? 'Hostel listing hidden.' : 'Hostel listing published.') }
     catch (requestError) { setError(requestError.message || 'Could not update listing status.') } finally { setLandlordHostelBusy(false) }
+  }
+
+  async function refreshLandlordDashboard() {
+    setLandlordDashboardLoading(true)
+    setLandlordDashboardError('')
+    try { setLandlordDashboard(await landlordManagementRequest('GET')) }
+    catch (requestError) { setLandlordDashboardError(requestError.message || 'Could not load accommodation records.') }
+    finally { setLandlordDashboardLoading(false) }
+  }
+
+  async function updateLandlordDashboard(payload) {
+    setLandlordDashboardBusy(true)
+    setLandlordDashboardError('')
+    setLandlordDashboardNotice('')
+    try {
+      const result = await landlordManagementRequest('POST', payload)
+      setLandlordDashboardNotice(result.message || 'Accommodation record updated.')
+      await refreshLandlordDashboard()
+    } catch (requestError) { setLandlordDashboardError(requestError.message || 'The accommodation record could not be updated.') }
+    finally { setLandlordDashboardBusy(false) }
   }
 
   const selectedPublicEvent = hubEvents.find((event) => event.id === selectedEventId)
@@ -1939,10 +2121,10 @@ function App() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <Brand compact />
+        {managerPortalLogin || ['landlordManager', 'landlordAdmin'].includes(screen) ? <div className="brand-lockup compact manager-topbar-brand"><img src={publicAsset('chukalogo.png')} alt="Chuka University crest"/><span><strong>Chuka Accommodation</strong><small>MANAGER PORTAL</small></span></div> : <Brand compact />}
         <div className="topbar-right">
-          {!activeUser && screen === 'signin' && <div className="auth-account-switch" role="group" aria-label="Choose account sign-in type"><button type="button" className={authAccountType === 'user' ? 'active' : ''} aria-pressed={authAccountType === 'user'} onClick={() => { setAuthAccountType('user'); clearMessages() }}>Community user</button><button type="button" className={authAccountType === 'landlord' ? 'active' : ''} aria-pressed={authAccountType === 'landlord'} onClick={() => { setAuthAccountType('landlord'); clearMessages() }}><img src={publicAsset('hostel-logo.jpg')} alt=""/>Landlord</button></div>}
-          {activeUser && appAccountType === 'user' && !['loading', 'signin', 'accountIssue', 'landlord'].includes(screen) && (
+          {!activeUser && screen === 'signin' && !managerPortalLogin && <div className="auth-account-switch" role="group" aria-label="Choose account sign-in type"><button type="button" className={authAccountType === 'user' ? 'active' : ''} aria-pressed={authAccountType === 'user'} onClick={() => { setAuthAccountType('user'); clearMessages() }}>Community user</button><button type="button" className={authAccountType === 'landlord' ? 'active' : ''} aria-pressed={authAccountType === 'landlord'} onClick={() => { setAuthAccountType('landlord'); clearMessages() }}><img src={publicAsset('hostel-logo.jpg')} alt=""/>Landlord</button></div>}
+          {activeUser && appAccountType === 'user' && !['loading', 'signin', 'accountIssue', 'landlord', 'landlordManager', 'landlordAdmin'].includes(screen) && (
             <nav className="primary-nav" aria-label="Main navigation" onClick={(clickEvent) => {
               const clickedSummary = clickEvent.target.closest('summary')
               const clickedDropdown = clickedSummary?.closest('details.nav-dropdown')
@@ -1988,11 +2170,12 @@ function App() {
                 </div>
               </details>}
               <details className="nav-dropdown">
-                <summary className={`nav-item${['home', 'hostels'].includes(screen) ? ' active' : ''}`} aria-label="Chuka Community menu">
+                <summary className={`nav-item${['home', 'hostels', 'digitalTwin'].includes(screen) ? ' active' : ''}`} aria-label="Chuka Community menu">
                   <img className="nav-logo community-nav-logo" src={publicAsset('community-logo.jpg')} alt=""/><span>Chuka Community</span><span className="nav-dropdown-chevron" aria-hidden="true">⌄</span>
                 </summary>
                 <div className="nav-dropdown-menu community-nav-menu" aria-label="Chuka Community menu">
                   <button type="button" className="nav-dropdown-item" onClick={(event) => { clearMessages(); setScreen('home'); event.currentTarget.closest('details')?.removeAttribute('open') }} aria-current={screen === 'home' ? 'page' : undefined}><NavIcon name="community"/><span>Community Feed</span></button>
+                  <button type="button" className={`nav-dropdown-item${screen === 'digitalTwin' ? ' active' : ''}`} onClick={(event) => { clearMessages(); setScreen('digitalTwin'); event.currentTarget.closest('details')?.removeAttribute('open') }} aria-current={screen === 'digitalTwin' ? 'page' : undefined}><NavIcon name="map"/><span>Chuka Digital Twin</span></button>
                   <button type="button" className={`nav-dropdown-item${screen === 'soko' ? ' active' : ''}`} onClick={(event) => { clearMessages(); setScreen('soko'); event.currentTarget.closest('details')?.removeAttribute('open') }} aria-current={screen === 'soko' ? 'page' : undefined}><NavIcon name="community"/><span>Chuka Soko</span></button>
                   <button type="button" className={`nav-dropdown-item${screen === 'hostels' ? ' active' : ''}`} aria-current={screen === 'hostels' ? 'page' : undefined} onClick={(event) => { clearMessages(); setScreen('hostels'); event.currentTarget.closest('details')?.removeAttribute('open') }}><NavIcon name="community"/><span>Chuka Hostels</span></button>
                   <button type="button" className="nav-dropdown-item" disabled title="This module is not connected in this build yet"><NavIcon name="community"/><span>Chuka Gigs Platform</span><small className="nav-dropdown-coming">Coming soon</small></button>
@@ -2008,7 +2191,7 @@ function App() {
               </details>
             </nav>
           )}
-          {activeUser && appAccountType === 'user' && !['loading', 'signin', 'accountIssue', 'landlord'].includes(screen) && (
+          {activeUser && appAccountType === 'user' && !['loading', 'signin', 'accountIssue', 'landlord', 'landlordManager', 'landlordAdmin'].includes(screen) && (
             <button type="button" className="topbar-profile" title="Open profile settings" aria-label="Open profile settings" onClick={() => { clearMessages(); setScreen('settings') }}>
               <span className="topbar-avatar">
                 {photoPreview ? <img src={photoPreview} alt="Your profile" /> : activeUser.photo ? <img src={activeUser.photo} alt="Your Google profile" /> : <GoogleMark />}
@@ -2024,7 +2207,12 @@ function App() {
         <section className="landlord-portal-page">
           <div className="landlord-portal-shell">
             <header className="landlord-portal-heading"><img src={publicAsset('chukalogo.png')} alt="Chuka University crest"/><div><span>CHUKA COMRADES ACCOMMODATION</span><h1>Landlord portal</h1><p>Register your hostel and submit documents for the Student Accommodation Manager to review.</p></div></header>
+            <section className="landlord-profile-summary" aria-label="Landlord account profile"><span className="landlord-profile-avatar">{landlordProfilePhotoPreview ? <img src={landlordProfilePhotoPreview} alt="Landlord profile"/> : <strong>{(landlordProfile.fullName || activeUser.name || 'L').slice(0, 1).toUpperCase()}</strong>}</span><span className="landlord-profile-identity"><strong>{landlordProfile.fullName || activeUser.name || 'Landlord'}</strong><small>{landlordProfile.email || activeUser.email}</small><small>{landlordProfile.phone || 'Add a phone number'}{landlordProfile.whatsappNumber ? ` · WhatsApp ${landlordProfile.whatsappNumber}` : ''}</small></span><button type="button" className="outline-button" onClick={() => { clearMessages(); setLandlordProfileOpen((open) => !open) }}>{landlordProfileOpen ? 'Close profile editor' : 'Edit profile'}</button></section>
+            {landlordProfileOpen && <form className="landlord-profile-editor" onSubmit={saveLandlordProfile}><div className="landlord-profile-editor-heading"><div><span className="eyebrow">LANDLORD ACCOUNT</span><h2>Edit your profile</h2><p>These details help students and the accommodation team contact you.</p></div><span className="landlord-profile-editor-avatar">{landlordProfilePhotoPreview ? <img src={landlordProfilePhotoPreview} alt="Profile preview"/> : <strong>{(landlordProfile.fullName || 'L').slice(0, 1).toUpperCase()}</strong>}</span></div><label className="landlord-profile-photo">Change profile image<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0] || null; if (file && file.size > 5 * 1024 * 1024) { setError('Choose an image up to 5 MB.'); event.target.value = ''; return } if (file && !['image/jpeg','image/png','image/webp'].includes(file.type)) { setError('Use a JPG, PNG, or WEBP image.'); event.target.value = ''; return } setLandlordProfileFile(file); setLandlordProfilePhotoPreview(file ? URL.createObjectURL(file) : landlordProfile.avatarUrl); setError('') }}/><small>JPG, PNG, or WEBP · up to 5 MB</small></label><div className="landlord-profile-fields"><label>Full name<input required maxLength={180} value={landlordProfile.fullName} onChange={(event) => setLandlordProfile((current) => ({ ...current, fullName: event.target.value }))}/></label><label>Email address<input required type="email" autoComplete="email" value={landlordProfile.email} onChange={(event) => setLandlordProfile((current) => ({ ...current, email: event.target.value }))}/><small>Changing email sends a verification link to the new address.</small></label><label>Phone number<input required type="tel" maxLength={40} value={landlordProfile.phone} onChange={(event) => setLandlordProfile((current) => ({ ...current, phone: event.target.value }))}/></label><label>WhatsApp number<input required type="tel" maxLength={40} value={landlordProfile.whatsappNumber} onChange={(event) => setLandlordProfile((current) => ({ ...current, whatsappNumber: event.target.value }))}/></label></div>{error && <p className="form-message error-message" role="alert">{error}</p>}<button className="primary-button" type="submit" disabled={landlordProfileBusy}>{landlordProfileBusy ? 'Saving profile…' : 'Save landlord profile'}</button></form>}
+            <details className="landlord-password-details"><summary>Password and sign-in security</summary><section className="account-link-panel"><strong>{firebaseUser.providerData.some((provider) => provider.providerId === 'password') || passwordLinked ? 'Change landlord password' : 'Add password sign-in'}</strong><p>{firebaseUser.providerData.some((provider) => provider.providerId === 'password') || passwordLinked ? 'After Firebase confirms a password change, we’ll send a security notice to your saved WhatsApp number.' : 'Add a password to this Google account. We’ll send a security notice to your saved WhatsApp number.'}</p>{firebaseUser.providerData.some((provider) => provider.providerId === 'password') || passwordLinked ? <><label>Current password<input type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} placeholder="Enter current password"/></label><label>New password<input type="password" autoComplete="new-password" minLength={8} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="At least 8 characters"/></label><label>Confirm new password<input type="password" autoComplete="new-password" minLength={8} value={confirmNewPassword} onChange={(event) => setConfirmNewPassword(event.target.value)} placeholder="Enter the new password again"/></label><button className="primary-button" type="button" onClick={handleChangePassword} disabled={busy}>{busy ? 'Please wait…' : 'Change password'}</button></> : <><label>New password<input type="password" autoComplete="new-password" minLength={8} value={linkPassword} onChange={(event) => setLinkPassword(event.target.value)} placeholder="At least 8 characters"/></label><label>Confirm password<input type="password" autoComplete="new-password" minLength={8} value={confirmLinkPassword} onChange={(event) => setConfirmLinkPassword(event.target.value)} placeholder="Enter the password again"/></label><button className="primary-button" type="button" onClick={handleLinkEmailPassword} disabled={busy}>{busy ? 'Please wait…' : 'Add password to this account'}</button></>}</section></details>
+            {notice && <p className="form-message success-message" role="status">{notice}</p>}
             {landlordApplication?.status === 'pending' ? <section className="landlord-application-status"><span className="landlord-status-badge">PENDING REVIEW</span><h2>Your verification request is with the Accommodation Manager</h2><p>We’ll review your identity and property authorization documents. Your hostel won’t be listed until it has been approved.</p><dl><div><dt>Hostel</dt><dd>{landlordApplication.hostel_name}</dd></div><div><dt>Location</dt><dd>{landlordApplication.area} · {landlordApplication.landmark}</dd></div><div><dt>Submitted</dt><dd>{landlordApplication.submitted_at || 'Just now'}</dd></div></dl>{landlordApplication.manager_notes && <p className="landlord-manager-note">Manager note: {landlordApplication.manager_notes}</p>}</section> : landlordApplication?.status === 'approved' ? <>
+              <LandlordDashboard hostels={landlordHostels} data={landlordDashboard} loading={landlordDashboardLoading} error={landlordDashboardError} notice={landlordDashboardNotice} onRefresh={() => void refreshLandlordDashboard()} onAction={updateLandlordDashboard} busy={landlordDashboardBusy}/>
               <section className="landlord-hostel-manager"><header><div><span className="landlord-status-badge approved">VERIFIED LANDLORD</span><h2>Your hostel listings</h2><p>Add accommodation details and keep room availability up to date for students.</p></div><button type="button" className="primary-button" disabled={landlordHostelsLoading || landlordHostelBusy} onClick={() => newLandlordHostelDraft()}>＋ Add hostel</button></header>
                 {error && <p className="form-message error-message" role="alert">{error}</p>}{notice && <p className="form-message success-message" role="status">{notice}</p>}
                 {landlordHostelsLoading ? <p className="hub-empty">Loading your hostel listings…</p> : landlordHostels.length === 0 ? <div className="hub-empty-card"><span className="hub-empty-icon">⌂</span><h3>No hostel listings yet</h3><p>Your verification is complete. Add a hostel to share its location, room types, facilities, rules and photos.</p></div> : <div className="landlord-hostel-list">{landlordHostels.map((hostel) => <article className="landlord-hostel-card" key={hostel.id}><div><span className={`landlord-status-badge ${hostel.status === 'published' ? 'approved' : ''}`}>{hostel.status === 'published' ? 'PUBLISHED' : 'HIDDEN'}</span><h3>{hostel.hostel_name}</h3><p>{hostel.area} · {hostel.landmark}{hostel.walking_minutes ? ` · ${hostel.walking_minutes} min walk` : ''}</p><small>{(hostel.rooms || []).map((room) => `${room.type}: KSh ${Number(room.rent_kes).toLocaleString()}/${room.period}`).join(' · ')}</small><small>{(hostel.photos || []).length} of 3 photos</small></div><div className="landlord-hostel-actions"><button type="button" className="outline-button" disabled={landlordHostelBusy} onClick={() => newLandlordHostelDraft(hostel)}>Edit</button><button type="button" className="outline-button" disabled={landlordHostelBusy} onClick={() => void toggleLandlordHostel(hostel)}>{hostel.status === 'published' ? 'Hide listing' : 'Publish'}</button></div></article>)}</div>}
@@ -2033,9 +2221,9 @@ function App() {
                 <div className="landlord-form-heading"><span className="eyebrow">HOSTEL DETAILS</span><h2>{landlordHostelEditor.id ? 'Edit hostel listing' : 'Add a hostel'}</h2><p>Keep the details accurate so students can compare rooms and contact you.</p></div>
                 <div className="landlord-preview-control"><button type="button" className="outline-button" onClick={() => void toggleLandlordPublicPreview()}>{landlordPreviewOpen ? 'Close student preview' : 'Preview as a student'}</button></div>
                 {landlordPreviewOpen && <section className="landlord-public-preview"><div><span className="eyebrow">STUDENT VIEW</span><h3>Public listing preview</h3><p>Students only see listings after you publish them. Your number appears only when you enable contact visibility.</p></div><HostelListingCard hostel={{ ...landlordHostelEditor, photos: [...(landlordHostelEditor.photos || []).map((photo) => ({ ...photo, url: landlordPreviewPhotoUrls[photo.id] || '' })), ...landlordHostelPhotos.map((photo, index) => ({ id: `new-${index}`, name: photo.name, url: `data:${photo.mime};base64,${photo.data}` }))] }}/></section>}
-                <div className="landlord-form-grid"><label>Hostel name<input required maxLength={180} value={landlordHostelEditor.hostel_name} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, hostel_name: e.target.value }))}/></label><label>Area / neighbourhood<input required maxLength={180} value={landlordHostelEditor.area} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, area: e.target.value }))}/></label><label>Nearby landmark<input required maxLength={180} value={landlordHostelEditor.landmark} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, landmark: e.target.value }))}/></label><label>Walking time to campus (minutes)<input type="number" min="0" max="999" value={landlordHostelEditor.walking_minutes ?? ''} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, walking_minutes: e.target.value }))}/></label><label className="landlord-map-field">Google Maps location<input required type="url" value={landlordHostelEditor.location_url} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, location_url: e.target.value }))} placeholder="https://maps.app.goo.gl/…"/></label><label>Description<textarea maxLength={5000} rows="3" value={landlordHostelEditor.description || ''} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, description: e.target.value }))} placeholder="Describe the property and nearby services"/></label><label>Deposit (KSh)<input type="number" min="0" value={landlordHostelEditor.deposit_kes ?? ''} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, deposit_kes: e.target.value }))}/></label><label>House rules<textarea maxLength={5000} rows="3" value={landlordHostelEditor.house_rules || ''} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, house_rules: e.target.value }))} placeholder="Quiet hours, visitors, shared room expectations…"/></label><label>Landlord contact number<input required type="tel" maxLength={40} value={landlordHostelEditor.phone} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, phone: e.target.value }))}/></label></div>
+                <div className="landlord-form-grid"><label>Hostel name<input required maxLength={180} value={landlordHostelEditor.hostel_name} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, hostel_name: e.target.value }))}/></label><label>Area / neighbourhood<input required maxLength={180} value={landlordHostelEditor.area} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, area: e.target.value }))}/></label><label>Nearby landmark<input required maxLength={180} value={landlordHostelEditor.landmark} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, landmark: e.target.value }))}/></label><label>Walking time to campus (minutes)<input type="number" min="0" max="999" value={landlordHostelEditor.walking_minutes ?? ''} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, walking_minutes: e.target.value }))}/></label><label className="landlord-map-field">Google Maps location<input required type="url" value={landlordHostelEditor.location_url} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, location_url: e.target.value }))} placeholder="https://maps.app.goo.gl/…"/></label><label>Description<textarea maxLength={5000} rows="3" value={landlordHostelEditor.description || ''} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, description: e.target.value }))} placeholder="Describe the property and nearby services"/></label><label>House rules<textarea maxLength={5000} rows="3" value={landlordHostelEditor.house_rules || ''} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, house_rules: e.target.value }))} placeholder="Quiet hours, visitors, shared room expectations…"/></label><label>Landlord contact number<input required type="tel" maxLength={40} value={landlordHostelEditor.phone} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, phone: e.target.value }))}/></label></div>
                 <label className="landlord-checkbox"><input type="checkbox" checked={Boolean(Number(landlordHostelEditor.show_phone))} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, show_phone: e.target.checked ? 1 : 0 }))}/> Show my phone number to students</label>
-                <div className="landlord-editor-section"><h3>Room types and availability</h3>{(landlordHostelEditor.rooms || []).map((room, index) => <div className="landlord-room-row" key={index}><label>Room type<input required maxLength={100} value={room.type} placeholder="e.g. single, bedsitter, shared" onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, rooms: d.rooms.map((r, i) => i === index ? { ...r, type: e.target.value } : r) }))}/></label><label>Rent (KSh)<input required type="number" min="0" value={room.rent_kes} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, rooms: d.rooms.map((r, i) => i === index ? { ...r, rent_kes: e.target.value } : r) }))}/></label><label>Period<select value={room.period} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, rooms: d.rooms.map((r, i) => i === index ? { ...r, period: e.target.value } : r) }))}><option value="month">Per month</option><option value="semester">Per semester</option></select></label><label>Total rooms<input required type="number" min="0" value={room.total_rooms} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, rooms: d.rooms.map((r, i) => i === index ? { ...r, total_rooms: e.target.value } : r) }))}/></label><label>Available<input required type="number" min="0" max={room.total_rooms || undefined} value={room.available_rooms} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, rooms: d.rooms.map((r, i) => i === index ? { ...r, available_rooms: e.target.value } : r) }))}/></label>{landlordHostelEditor.rooms.length > 1 && <button type="button" className="outline-button" onClick={() => setLandlordHostelEditor((d) => ({ ...d, rooms: d.rooms.filter((_, i) => i !== index) }))}>Remove</button>}</div>)}{landlordHostelEditor.rooms.length < 8 && <button type="button" className="outline-button" onClick={() => setLandlordHostelEditor((d) => ({ ...d, rooms: [...d.rooms, { type: '', rent_kes: '', period: 'month', total_rooms: '', available_rooms: '' }] }))}>＋ Add room type</button>}</div>
+                <div className="landlord-editor-section"><h3>Room types &amp; room numbers</h3><p className="landlord-room-help">Set rent and deposit for each room type, then list every real room number. Enter one number per line; students will see available room numbers on your hostel page.</p>{(landlordHostelEditor.rooms || []).map((room, index) => <div className="landlord-room-row" key={index}><label>Room type<input required maxLength={100} value={room.type} placeholder="e.g. single, bedsitter, shared" onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, rooms: d.rooms.map((r, i) => i === index ? { ...r, type: e.target.value } : r) }))}/></label><label>Rent (KSh)<input required type="number" min="0" value={room.rent_kes} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, rooms: d.rooms.map((r, i) => i === index ? { ...r, rent_kes: e.target.value } : r) }))}/></label><label>Deposit (KSh)<input required type="number" min="0" value={room.deposit_kes ?? ''} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, rooms: d.rooms.map((r, i) => i === index ? { ...r, deposit_kes: e.target.value } : r) }))}/></label><label>Sharing capacity<select value={room.sharing_capacity || 1} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, rooms: d.rooms.map((r, i) => i === index ? { ...r, sharing_capacity: Number(e.target.value) } : r) }))}>{[1,2,3,4,5,6,7,8].map((capacity) => <option key={capacity} value={capacity}>{capacity} {capacity === 1 ? 'student' : 'students'}</option>)}</select></label><label>Period<select value={room.period} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, rooms: d.rooms.map((r, i) => i === index ? { ...r, period: e.target.value } : r) }))}><option value="month">Per month</option><option value="semester">Per semester</option></select></label><label className="landlord-room-identifiers">Room numbers / identifiers<textarea required rows="3" value={(room.identifiers || []).join('\n')} onChange={(e) => { const identifiers = e.target.value.split(/[\r\n,;]+/).map((value) => value.trim()).filter(Boolean); setLandlordHostelEditor((d) => ({ ...d, rooms: d.rooms.map((r, i) => i === index ? { ...r, identifiers } : r) })) }} placeholder={'A01\nA02\nA03'}/><small>Paste a list or enter one real room number per line.</small></label><span className="landlord-room-inventory-count">{(room.identifiers || []).length} room{(room.identifiers || []).length === 1 ? '' : 's'} identified</span>{landlordHostelEditor.rooms.length > 1 && <button type="button" className="outline-button" onClick={() => setLandlordHostelEditor((d) => ({ ...d, rooms: d.rooms.filter((_, i) => i !== index) }))}>Remove type</button>}</div>)}{landlordHostelEditor.rooms.length < 8 && <button type="button" className="outline-button" onClick={() => setLandlordHostelEditor((d) => ({ ...d, rooms: [...d.rooms, { type: '', rent_kes: '', deposit_kes: '', sharing_capacity: 1, period: 'month', identifiers: [] }] }))}>＋ Add room type</button>}</div>
                 <div className="landlord-editor-section"><h3>Facilities</h3><div className="landlord-amenities-grid">{[['water','Water'],['electricity','Electricity'],['wifi','WiFi'],['security','Security'],['bed','Bed'],['chair','Chair'],['table','Table']].map(([key,label]) => <label key={key}>{label}<select value={landlordHostelEditor.amenities?.[key] || 'none'} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, amenities: { ...d.amenities, [key]: e.target.value } }))}><option value="included">Included in rent</option><option value="extra">Available at extra cost</option><option value="none">Not provided</option></select></label>)}</div></div>
                 <div className="landlord-editor-section"><h3>Hostel photos <small>Up to 3 photos</small></h3><label className="landlord-photo-picker">Add photos<input type="file" accept="image/*" multiple onChange={(e) => { void addLandlordHostelPhotos(e.target.files); e.target.value = '' }}/></label><div className="landlord-photo-list">{(landlordHostelEditor.photos || []).map((photo) => <span key={photo.id}>{photo.name}<button type="button" aria-label={`Remove ${photo.name}`} onClick={() => setLandlordHostelEditor((d) => ({ ...d, photos: d.photos.filter((p) => p.id !== photo.id) }))}>×</button></span>)}{landlordHostelPhotos.map((photo, i) => <span key={`${photo.name}-${i}`}>{photo.name}<button type="button" aria-label={`Remove ${photo.name}`} onClick={() => setLandlordHostelPhotos((current) => current.filter((_, index) => index !== i))}>×</button></span>)}</div></div>
                 <label className="landlord-editor-status">Listing visibility<select value={landlordHostelEditor.status || 'published'} onChange={(e) => setLandlordHostelEditor((d) => ({ ...d, status: e.target.value }))}><option value="published">Published for students</option><option value="hidden">Hidden from students</option></select></label>
@@ -2051,9 +2239,11 @@ function App() {
             </form>}
           </div>
         </section>
+      ) : screen === 'landlordManager' && activeUser && appAccountType === 'user' && isAccommodationManager ? (
+        <AccommodationManagerDashboard request={landlordAdminRequest} logoUrl={publicAsset('chukalogo.png')} onOpenApplications={() => { void openLandlordActivationPortal() }}/>
       ) : screen === 'landlordAdmin' && activeUser && appAccountType === 'user' && isAccommodationManager ? (
         <section className="hub-page landlord-activation-page">
-          <div className="hub-heading landlord-activation-heading"><div><span className="eyebrow">CHUKA COMRADES ACCOMMODATION</span><h1>Landlord activation portal</h1><p>Review landlord identity and hostel authorization documents before activation.</p></div><label>Applications<select value={landlordQueueFilter} onChange={(event) => { const next = event.target.value; setLandlordQueueFilter(next); void refreshLandlordApplications(next) }}><option value="pending">Pending review</option><option value="approved">Approved</option><option value="rejected">Returned</option><option value="all">All applications</option></select></label></div>
+          <div className="hub-heading landlord-activation-heading"><div><span className="eyebrow">CHUKA COMRADES ACCOMMODATION</span><h1>Landlord activation</h1><p>Review landlord identity and hostel authorization documents before activation.</p></div><div className="manager-approval-heading-actions"><label>Applications<select value={landlordQueueFilter} onChange={(event) => { const next = event.target.value; setLandlordQueueFilter(next); void refreshLandlordApplications(next) }}><option value="pending">Pending review</option><option value="approved">Approved</option><option value="rejected">Returned</option><option value="all">All applications</option></select></label><button className="outline-button" type="button" onClick={() => setScreen('landlordManager')}>← Accommodation overview</button></div></div>
           {landlordQueueError && <p className="form-message error-message hub-message" role="alert">{landlordQueueError}</p>}
           {landlordQueueNotice && <p className="form-message success-message hub-message" role="status">{landlordQueueNotice}</p>}
           {landlordQueueLoading ? <p className="hub-empty">Loading landlord applications…</p> : landlordApplications.length === 0 ? <div className="hub-empty-card"><span className="hub-empty-icon">⌂</span><h2>No applications in this view</h2><p>New landlord verification submissions will appear here for review.</p></div> : <div className="landlord-review-list">{landlordApplications.map((application) => <article className="landlord-review-card" key={application.firebase_uid}>
@@ -2093,6 +2283,8 @@ function App() {
         </section>
       ) : screen === 'accountIssue' && activeUser ? (
         <section className="account-issue-page"><div className="auth-card"><div className="card-heading"><span className="eyebrow">ACCOUNT ACCESS</span><h2>We couldn’t load your account</h2></div><p>{error || 'Your account type could not be checked. Try again.'}</p><button type="button" className="primary-button" onClick={() => window.location.reload()}>Reload account access</button></div></section>
+      ) : screen === 'digitalTwin' && activeUser && appAccountType === 'user' ? (
+        <DigitalTwinPage events={hubEvents} eventsLoading={eventHubLoading} eventsError={eventHubError} organizations={hubOrganizations} hostels={publicHostels} hostelsLoading={publicHostelsLoading} hostelsError={publicHostelsError} onRetryEvents={loadEventHub} onRetryHostels={() => void loadPublicHostels()} onOpenEvents={() => setScreen('events')} onOpenClubs={() => setScreen('clubs')} onOpenHostels={() => setScreen('hostels')} onOpenSoko={() => setScreen('soko')} onOpenLibrary={() => { setStudentModule('units'); setScreen(profileSaved ? 'studentHome' : 'student') }}/>
       ) : screen === 'home' && activeUser && appAccountType === 'user' ? (
         <CommunityFeed user={firebaseUser} profile={profile} photo={photoPreview} events={hubEvents} organizations={hubOrganizations} onOpenEvents={() => setScreen('events')} onOpenClubs={() => setScreen('clubs')} onRefreshEvents={loadEventHub}/>
       ) : screen === 'soko' && activeUser && appAccountType === 'user' ? (
@@ -2350,7 +2542,7 @@ function App() {
                 </section>}
                 {classWorkspace.can_manage && classWorkspace.pending_materials.length > 0 && <p className="role-review-note">Pending uploads are reviewed from their unit’s Notes, CATs, Past Papers, Practicals, or Watch to Learn section.</p>}
               </div>}
-              {studentModule === 'hostels' && <HostelBrowse hostels={publicHostels} loading={publicHostelsLoading} error={publicHostelsError} onRetry={() => void loadPublicHostels()}/>}
+              {studentModule === 'hostels' && <><StudentAccommodationPanel/><HostelBrowse hostels={publicHostels} loading={publicHostelsLoading} error={publicHostelsError} onRetry={() => void loadPublicHostels()}/></>}
               {studentModule === 'library' && <><p>Sign in to Chuka University Library through MyLOFT.</p><a className="portal-login-button" href="https://app.myloft.xyz/user/login?institute=ckwejq43l319l09675jlbc250" target="_blank" rel="noopener noreferrer">Open Chuka University Library ↗</a></>}
             </section>}
           </div>
@@ -2464,25 +2656,33 @@ function App() {
           </div>
         </section>
       ) : (
-        <section className="auth-layout">
+        <section className={`auth-layout${managerPortalLogin ? ' manager-portal-layout' : ''}`}>
           <div className="auth-intro">
-            <span className="eyebrow">CHUKA COMRADES · NEXT GEN</span>
-            <h1>Campus life,<br/><em>all connected.</em></h1>
-            <p>One home for your campus community, events, organisations, opportunities and student services.</p>
-            <div className="intro-points">
-              <span>✓ One account for every module</span>
-              <span>✓ Built around the Chuka community</span>
-              <span>✓ Your campus. Your community.</span>
-            </div>
-            <div className="intro-crest"><img src={publicAsset('chukalogo.png')} alt="Chuka University crest"/></div>
+            {managerPortalLogin ? <>
+              <span className="eyebrow">CHUKA COMRADES · ACCOMMODATION</span>
+              <h1>Student housing,<br/><em>managed with care.</em></h1>
+              <p>A dedicated workspace for reviewing landlord applications and supporting student accommodation.</p>
+              <div className="intro-points"><span>✓ Review landlord registrations</span><span>✓ Follow accommodation requests</span><span>✓ Keep verified hostel records up to date</span></div>
+              <div className="manager-portal-crest"><img src={publicAsset('chukalogo.png')} alt="Chuka University crest"/><span>CHUKA UNIVERSITY</span></div>
+            </> : <>
+              <span className="eyebrow">CHUKA COMRADES · NEXT GEN</span>
+              <h1>Campus life,<br/><em>all connected.</em></h1>
+              <p>One home for your campus community, events, organisations, opportunities and student services.</p>
+              <div className="intro-points">
+                <span>✓ One account for every module</span>
+                <span>✓ Built around the Chuka community</span>
+                <span>✓ Your campus. Your community.</span>
+              </div>
+              <div className="intro-crest"><img src={publicAsset('chukalogo.png')} alt="Chuka University crest"/></div>
+            </>}
           </div>
 
           <div className="auth-card">
             <div className="card-heading">
-              {authAccountType === 'landlord' ? <div className="landlord-auth-brand"><img src={publicAsset('hostel-logo.jpg')} alt="Chuka Hostel Connect logo"/><span><strong>Chuka Hostel Connect</strong><small>LANDLORD PORTAL</small></span></div> : <Brand/>}
-              <span className="eyebrow">{authAccountType === 'landlord' ? 'LANDLORD ACCESS' : mode === 'signup' ? 'JOIN THE COMMUNITY' : 'WELCOME BACK'}</span>
-              <h2>{mode === 'signup' ? authAccountType === 'landlord' ? 'Create landlord account' : 'Create your account' : authAccountType === 'landlord' ? 'Landlord sign in' : 'Sign in to continue'}</h2>
-              <p>{mode === 'signup' ? authAccountType === 'landlord' ? 'Create your landlord login to register your hostel.' : 'Start with one account for your campus life.' : authAccountType === 'landlord' ? 'Sign in to manage your landlord application and hostel listings.' : 'Access your Chuka Comrades account.'}</p>
+              {managerPortalLogin ? <div className="landlord-auth-brand manager-auth-brand"><img src={publicAsset('chukalogo.png')} alt="Chuka University crest"/><span><strong>Chuka Accommodation</strong><small>STUDENT ACCOMMODATION MANAGER</small></span></div> : authAccountType === 'landlord' ? <div className="landlord-auth-brand"><img src={publicAsset('hostel-logo.jpg')} alt="Chuka Hostel Connect logo"/><span><strong>Chuka Hostel Connect</strong><small>LANDLORD PORTAL</small></span></div> : <Brand/>}
+              <span className="eyebrow">{managerPortalLogin ? 'MANAGER ACCESS' : authAccountType === 'landlord' ? 'LANDLORD ACCESS' : mode === 'signup' ? 'JOIN THE COMMUNITY' : 'WELCOME BACK'}</span>
+              <h2>{managerPortalLogin ? 'Student Accommodation Manager' : mode === 'signup' ? authAccountType === 'landlord' ? 'Create landlord account' : 'Create your account' : authAccountType === 'landlord' ? 'Landlord sign in' : 'Sign in to continue'}</h2>
+              <p>{managerPortalLogin ? 'Sign in to review accommodation applications and manage student housing support.' : mode === 'signup' ? authAccountType === 'landlord' ? 'Create your landlord login to register your hostel.' : 'Start with one account for your campus life.' : authAccountType === 'landlord' ? 'Sign in to manage your landlord application and hostel listings.' : 'Access your Chuka Comrades account.'}</p>
             </div>
 
             <button className="google-button google-signin-button" type="button" onClick={() => handleGoogleSignIn(authAccountType, mode)} disabled={busy} aria-label={authAccountType === 'landlord' ? 'Sign in with Google as a landlord' : 'Sign in with Google'}>
@@ -2490,10 +2690,10 @@ function App() {
             </button>
             <div className="separator"><span>or continue with email</span></div>
 
-            <div className="auth-mode-switch" role="tablist" aria-label="Account access">
+            {!managerPortalLogin && <div className="auth-mode-switch" role="tablist" aria-label="Account access">
               <button type="button" role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'active' : ''} onClick={() => { clearMessages(); setMode('signin') }}>Sign in</button>
               <button type="button" role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'active' : ''} onClick={() => { clearMessages(); setMode('signup') }}>Create account</button>
-            </div>
+            </div>}
 
             <form onSubmit={(event) => handleEmailSubmit(event, { accountType:authAccountType, submitMode:mode })}>
               {mode === 'signup' && (
@@ -2518,13 +2718,17 @@ function App() {
               <button className="primary-button" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Sign in'}</button>
             </form>
             {mode === 'signup' && <p className="role-review-note auth-role-note">{authAccountType === 'landlord' ? 'After creating your account, submit your hostel details and verification documents for manager review.' : 'Student or Class representative is selected in the Chuka Comrades student area after account creation.'}</p>}
+            {managerPortalLogin && <button type="button" className="manager-login-back" onClick={closeManagerLogin}>Back to community sign in</button>}
             <p className="terms-note">By continuing, you agree to use the platform respectfully and keep your account secure.</p>
           </div>
         </section>
       )}
 
-          {activeUser && appAccountType === 'user' && profileSaved && <WhatsAppHelper user={activeUser}/>}
-      <footer className="footer"><span>© {new Date().getFullYear()} Chuka Comrades</span><span>Built for the Chuka community</span></footer>
+          {activeUser && appAccountType === 'user' && profileSaved && !['landlordManager', 'landlordAdmin'].includes(screen) && <WhatsAppHelper user={activeUser}/>}
+      <footer className={`footer${!activeUser && screen === 'signin' ? ' landing-footer' : ''}`}>
+        {!activeUser && screen === 'signin' && !managerPortalLogin && <button type="button" className="manager-portal-entry" onClick={openManagerLogin}><img src={publicAsset('chukalogo.png')} alt=""/><span><strong>Student Accommodation Manager</strong><small>Open the manager sign-in portal</small></span><span className="manager-entry-arrow" aria-hidden="true">→</span></button>}
+        <div className="footer-credits"><span>© {new Date().getFullYear()} Chuka Comrades</span><span>Built for the Chuka community</span></div>
+      </footer>
     </main>
   )
 }

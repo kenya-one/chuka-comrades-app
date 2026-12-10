@@ -1,0 +1,197 @@
+.landlord-dashboard{display:grid;gap:20px;padding:22px;border:1px solid #dce7dd;border-radius:18px;background:linear-gradient(145deg,#fff,#fbfdfb);box-shadow:0 15px 36px #173d250a}
+.landlord-dashboard-heading{display:flex;justify-content:space-between;align-items:center;gap:18px}
+.landlord-dashboard-heading>div:first-child{display:grid;gap:6px}
+.landlord-dashboard-eyebrow{color:#39824f;font-size:9px;font-weight:900;letter-spacing:1.2px}
+.landlord-dashboard-heading h2{margin:0;color:#1b3d29;font-size:clamp(20px,3vw,26px);letter-spacing:-.5px}
+.landlord-dashboard-heading p{margin:0;color:#748178;font-size:11px;line-height:1.5}
+.landlord-dashboard-heading-actions{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.landlord-dashboard-heading-actions .outline-button{min-height:36px;padding:0 12px;font-size:9px}
+.landlord-dashboard-live{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #cfe7d3;border-radius:30px;background:#f0f8f1;color:#36754a;font-size:9px;font-weight:800;white-space:nowrap}
+.landlord-dashboard-live i{width:7px;height:7px;border-radius:50%;background:#2c9b59;box-shadow:0 0 0 3px #2c9b5918}
+.landlord-dashboard-message{margin:0;padding:10px 12px;border-radius:10px;font-size:10px;line-height:1.5}
+.landlord-dashboard-message.error{border:1px solid #efd4d1;background:#fff5f3;color:#9b4238}
+.landlord-dashboard-message.success{border:1px solid #d1e7d5;background:#f0f8f1;color:#28663b}
+.landlord-dashboard-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.landlord-dashboard-stats>article{display:flex;align-items:center;gap:9px;min-width:0;padding:11px 10px;border:1px solid #e5ece5;border-radius:12px;background:#fff}
+.landlord-dashboard-stats>article.attention{border-color:#f1dfbe;background:#fffdf7}
+.landlord-dashboard-stats>article>div{display:grid;gap:4px;min-width:0}
+.landlord-dashboard-stats small{color:#748178;font-size:8px;line-height:1.25}
+.landlord-dashboard-stats strong{color:#24452f;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
+.landlord-dashboard-stat-icon{display:grid;width:34px;height:34px;flex:0 0 34px;place-items:center;border-radius:11px;font-size:16px;font-weight:850}
+.landlord-dashboard-stat-icon.green,.landlord-overview-icon.green{color:#267244;background:#e9f5eb}
+.landlord-dashboard-stat-icon.blue,.landlord-overview-icon.blue{color:#3567a2;background:#edf3ff}
+.landlord-dashboard-stat-icon.mint{color:#21866c;background:#e9f7f1}
+.landlord-dashboard-stat-icon.violet{color:#7955a3;background:#f3edfc}
+.landlord-dashboard-stat-icon.amber,.landlord-overview-icon.amber{color:#956718;background:#fff5de}
+.landlord-dashboard-stat-icon.coral,.landlord-overview-icon.coral{color:#ab584a;background:#fff0ed}
+.landlord-dashboard-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:start}
+.landlord-dashboard-nav{position:sticky;top:12px;display:grid;gap:4px;padding:8px;border:1px solid #e7ede7;border-radius:13px;background:#fbfdfb}
+.landlord-dashboard-nav>button{display:flex;align-items:center;gap:9px;min-height:39px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:#5d6e62;text-align:left;font:700 9px 'DM Sans',sans-serif;cursor:pointer}
+.landlord-dashboard-nav>button:hover{background:#f0f5f0;color:#294a34}
+.landlord-dashboard-nav>button.selected{background:#eaf5ec;color:#246b3c}
+.landlord-dashboard-nav>button>span{display:grid;width:22px;height:22px;flex:0 0 22px;place-items:center;border-radius:7px;background:#fff;color:#477754;font-size:11px;font-weight:850}
+.landlord-dashboard-nav>button>b{display:grid;min-width:19px;height:19px;margin-left:auto;place-items:center;border-radius:20px;background:#a85343;color:#fff;font-size:8px}
+.landlord-dashboard-content{min-width:0;min-height:220px;padding:17px;border:1px solid #e7ede7;border-radius:14px;background:#fff}
+.landlord-dashboard-overview,.landlord-dashboard-list-section{display:grid;gap:16px}
+.landlord-dashboard-section-title{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.landlord-dashboard-section-title>div{display:grid;gap:4px}
+.landlord-dashboard-section-title>div>span{color:#789080;font-size:8px;font-weight:900;letter-spacing:1px}
+.landlord-dashboard-section-title h3{margin:0;color:#24452f;font-size:16px}
+.landlord-dashboard-section-title>span,.landlord-dashboard-section-title>button{color:#728077;font-size:9px}
+.landlord-dashboard-section-title>button{border:0;background:transparent;font-weight:800;cursor:pointer}
+.landlord-dashboard-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.landlord-dashboard-overview-grid>button{display:grid;justify-items:start;align-content:start;gap:9px;min-height:145px;padding:13px;border:1px solid #e7ede7;border-radius:12px;background:#fbfdfb;text-align:left;cursor:pointer}
+.landlord-dashboard-overview-grid>button:hover{border-color:#c5ddc9;background:#f7fbf7}
+.landlord-overview-icon{display:grid;width:34px;height:34px;place-items:center;border-radius:11px;font-size:12px;font-weight:850}
+.landlord-dashboard-overview-grid strong{color:#294a34;font-size:10px;line-height:1.35}
+.landlord-dashboard-overview-grid small{color:#718075;font-size:9px;line-height:1.45}
+.landlord-dashboard-overview-grid b{align-self:end;margin-top:auto;color:#317448;font-size:9px}
+.landlord-dashboard-recent{display:grid;gap:6px;padding-top:12px;border-top:1px solid #e9efe9}
+.landlord-dashboard-recent>article{display:grid;grid-template-columns:9px minmax(0,1fr);gap:10px;padding:10px;border-radius:9px;background:#fafcfa}
+.landlord-dashboard-recent>article.unread{background:#f1f8f2}
+.landlord-notification-dot{width:7px;height:7px;margin-top:4px;border-radius:50%;background:#56a46a}
+.landlord-dashboard-recent>article>div{display:grid;gap:3px}
+.landlord-dashboard-recent strong,.landlord-notification-row strong{color:#294a34;font-size:10px}
+.landlord-dashboard-recent p,.landlord-notification-row p{margin:0;color:#6b7b6e;font-size:9px;line-height:1.5}
+.landlord-dashboard-recent small,.landlord-notification-row small{color:#89958b;font-size:8px}
+.landlord-dashboard-muted{margin:0;padding:13px;border-radius:9px;background:#fafcfa;color:#7d8b7f;font-size:9px}
+.landlord-dashboard-list-section{gap:12px}
+.landlord-record-card{display:flex;justify-content:space-between;gap:15px;padding:13px;border:1px solid #e5ece5;border-radius:12px;background:#fff}
+.landlord-record-main{display:grid;align-content:start;gap:5px;min-width:0;flex:1}
+.landlord-record-main h4{margin:3px 0 0;color:#294a34;font-size:12px;line-height:1.35}
+.landlord-record-main h4>span{color:#6d7e70;font-size:10px;font-weight:600}
+.landlord-record-main>p{margin:0;color:#758278;font-size:9px;line-height:1.45;overflow-wrap:anywhere}
+.landlord-record-status{display:inline-flex;align-self:start;width:max-content;padding:4px 7px;border-radius:20px;background:#eef2ee;color:#647267;font-size:7px;font-weight:900;letter-spacing:.5px;text-transform:uppercase}
+.landlord-record-status.pending,.landlord-record-status.reported,.landlord-record-status.open,.landlord-record-status.escalated{background:#fff4dd;color:#8a6825}
+.landlord-record-status.approved,.landlord-record-status.active,.landlord-record-status.confirmed,.landlord-record-status.resolved{background:#e9f5eb;color:#317448}
+.landlord-record-status.declined,.landlord-record-status.rejected{background:#fff0ed;color:#a84f43}
+.landlord-record-status.in_progress{background:#edf3ff;color:#3f639a}
+.landlord-record-details{display:flex;flex-wrap:wrap;gap:8px 17px;margin-top:7px}
+.landlord-record-details>span{display:grid;gap:3px;min-width:90px}
+.landlord-record-details small{color:#89958b;font-size:7px;font-weight:850;letter-spacing:.4px}
+.landlord-record-details b{color:#405b46;font-size:9px;overflow-wrap:anywhere}
+.landlord-record-main blockquote{margin:5px 0 0;padding:8px 10px;border-left:2px solid #d4e4d5;background:#f8fbf8;color:#627367;font-size:9px;line-height:1.5;white-space:pre-wrap}
+.landlord-record-actions{display:grid;align-content:center;gap:8px;min-width:200px;flex:0 0 220px}
+.landlord-record-actions label,.landlord-payment-form label,.landlord-issue-update label{display:grid;gap:5px;color:#526157;font-size:8px;font-weight:800}
+.landlord-record-actions input,.landlord-record-actions select,.landlord-payment-form input,.landlord-payment-form select,.landlord-issue-update select,.landlord-issue-update textarea{width:100%;min-height:35px;padding:8px 9px;border:1px solid #dce6dc;border-radius:8px;background:#fff;color:#294a34;font:500 9px 'DM Sans',sans-serif}
+.landlord-record-actions>div{display:flex;gap:6px}
+.landlord-record-actions .outline-button,.landlord-record-actions .primary-button{min-height:34px;padding:0 9px;font-size:8px}
+.landlord-assigned-label,.landlord-roommate-line{color:#35764a!important;font-weight:800}
+.landlord-occupant-card{align-items:flex-start}
+.landlord-room-number{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border:1px solid #dbe9dc;border-radius:12px;background:#edf6ee;color:#24683b;font-size:13px;font-weight:900;overflow-wrap:anywhere;text-align:center}
+.landlord-payment-entry{display:grid}
+.landlord-payment-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end;padding-top:10px;border-top:1px solid #e9efe9}
+.landlord-payment-form .primary-button{min-height:35px;padding:0 10px;font-size:8px;white-space:nowrap}
+.landlord-payment-ledger{display:grid;gap:7px;padding-top:13px;border-top:1px solid #e9efe9}
+.landlord-payment-ledger>h4{margin:0;color:#294a34;font-size:11px}
+.landlord-payment-ledger>article{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:9px 10px;border-radius:9px;background:#f8fbf8}
+.landlord-payment-ledger>article>span{display:grid;gap:3px}
+.landlord-payment-ledger>article>span:first-child strong{color:#405b46;font-size:9px}
+.landlord-payment-ledger>article small{color:#78867a;font-size:8px;line-height:1.4}
+.landlord-payment-ledger>article>span:nth-child(2){text-align:right}
+.landlord-payment-ledger>article>span:nth-child(2) b{color:#24683b;font-size:10px}
+.landlord-payment-review-actions{display:flex;gap:5px}
+.landlord-payment-review-actions .primary-button,.landlord-payment-review-actions .outline-button{min-height:29px;padding:0 8px;font-size:7px}
+.landlord-issue-card{align-items:flex-start}
+.landlord-issue-icon{display:grid;width:36px;height:36px;flex:0 0 36px;place-items:center;border-radius:11px;background:#fff0ed;color:#a65346}
+.landlord-issue-update{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:9px}
+.landlord-issue-update textarea{resize:vertical}
+.landlord-issue-update .outline-button{min-height:35px;padding:0 10px;font-size:8px}
+.landlord-notification-row{display:flex;align-items:flex-start;gap:10px;padding:11px;border:1px solid #e8eee8;border-radius:10px;background:#fff}
+.landlord-notification-row.unread{border-color:#d4e7d6;background:#f6fbf6}
+.landlord-notification-icon{display:grid;width:31px;height:31px;flex:0 0 31px;place-items:center;border-radius:10px;background:#edf6ee;color:#317448;font-size:9px;font-weight:900}
+.landlord-notification-icon.issue{background:#fff0ed;color:#a65346}
+.landlord-notification-icon.payment{background:#edf3ff;color:#3567a2}
+.landlord-notification-row>div{display:grid;gap:4px;flex:1;min-width:0}
+.landlord-notification-row .student-save-link{flex:0 0 auto;font-size:8px}
+.landlord-dashboard-empty{display:grid;min-height:190px;align-content:center;justify-items:center;gap:7px;padding:23px;border:1px dashed #d8e4d9;border-radius:12px;background:#fbfdfb;text-align:center}
+.landlord-dashboard-empty>span{display:grid;width:39px;height:39px;place-items:center;border-radius:13px;background:#edf6ee;color:#397a4d;font-size:19px;font-weight:900}
+.landlord-dashboard-empty h3{margin:2px 0 0;color:#294a34;font-size:13px}
+.landlord-dashboard-empty p{max-width:430px;margin:0;color:#78867a;font-size:9px;line-height:1.6;overflow-wrap:anywhere}
+.landlord-dashboard-empty .outline-button{min-height:34px;margin-top:6px;padding:0 12px;font-size:9px}
+@media(max-width:1050px){.landlord-dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.landlord-payment-form{grid-template-columns:repeat(2,minmax(0,1fr))}.landlord-payment-form .primary-button{grid-column:1/-1}}
+@media(max-width:760px){.landlord-dashboard-layout{grid-template-columns:1fr}.landlord-dashboard-nav{position:static;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.landlord-dashboard-nav>button{justify-content:center;padding:8px 5px;font-size:8px}.landlord-dashboard-nav>button>span{display:none}.landlord-dashboard-overview-grid{grid-template-columns:1fr}.landlord-dashboard-overview-grid>button{min-height:unset}.landlord-dashboard-overview-grid b{margin-top:3px}.landlord-record-card{flex-direction:column}.landlord-record-actions{min-width:0;flex:1}.landlord-issue-update{grid-template-columns:1fr}.landlord-issue-update .outline-button{justify-self:start}}
+@media(max-width:520px){.landlord-dashboard{padding:15px;gap:15px}.landlord-dashboard-heading{align-items:flex-start;flex-direction:column}.landlord-dashboard-heading-actions{width:100%;justify-content:space-between}.landlord-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.landlord-dashboard-stats>article{padding:9px}.landlord-dashboard-stat-icon{width:30px;height:30px;flex-basis:30px}.landlord-dashboard-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.landlord-dashboard-content{padding:12px}.landlord-payment-ledger>article{grid-template-columns:minmax(0,1fr) auto}.landlord-payment-ledger>article>.landlord-record-status,.landlord-payment-ledger>article>.landlord-payment-review-actions{grid-column:1/-1}.landlord-payment-form{grid-template-columns:1fr 1fr}.landlord-payment-form .primary-button{grid-column:1/-1}.landlord-dashboard-section-title h3{font-size:14px}}
+
+/* Roomier landlord workspace: clear numbers, visible section tabs, readable records. */
+.landlord-dashboard{gap:22px;padding:clamp(18px,2.5vw,30px);border-color:#d8e5d9;border-radius:22px;background:radial-gradient(circle at 100% 0,#eff8ef 0,transparent 31%),linear-gradient(145deg,#fff,#fbfdfb);box-shadow:0 18px 44px #173d250c}
+.landlord-dashboard-heading{align-items:flex-end;padding-bottom:4px}
+.landlord-dashboard-eyebrow{font-size:10px;letter-spacing:1.35px}
+.landlord-dashboard-heading h2{font-size:clamp(23px,3vw,31px);letter-spacing:-.7px}
+.landlord-dashboard-heading p{max-width:620px;font-size:13px;line-height:1.6}
+.landlord-dashboard-heading-actions .outline-button{min-height:42px;padding:0 16px;font-size:12px;font-weight:750}
+.landlord-dashboard-live{padding:10px 13px;font-size:11px}
+.landlord-dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.landlord-dashboard-stats>article{min-height:88px;gap:13px;padding:15px;border-color:#e3ebe3;border-radius:15px;box-shadow:0 5px 14px #15371e06}
+.landlord-dashboard-stats>article.attention{border-color:#eddcb8;background:linear-gradient(145deg,#fffdf8,#fffaf0)}
+.landlord-dashboard-stats small{font-size:11px;line-height:1.35}
+.landlord-dashboard-stats strong{font-size:26px}
+.landlord-dashboard-stat-icon{width:43px;height:43px;flex-basis:43px;border-radius:13px;font-size:19px}
+.landlord-dashboard-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+.landlord-dashboard-nav{position:static;display:flex;gap:5px;overflow-x:auto;padding:7px;border:1px solid #e1e9e1;border-radius:14px;background:#f8fbf8;scrollbar-width:thin}
+.landlord-dashboard-nav>button{position:relative;justify-content:center;gap:8px;min-height:46px;flex:1 0 auto;padding:9px 13px;border:1px solid transparent;border-radius:10px;font-size:11px;white-space:nowrap}
+.landlord-dashboard-nav>button>span{display:grid;width:25px;height:25px;flex-basis:25px;border:1px solid #e5ece5;background:#fff;font-size:13px}
+.landlord-dashboard-nav>button.selected{border-color:#cfe2d1;background:#eaf5ec;color:#205f37;box-shadow:0 2px 6px #1d653008}
+.landlord-dashboard-nav>button>b{min-width:21px;height:21px;font-size:9px}
+.landlord-dashboard-content{min-height:270px;padding:clamp(17px,2.5vw,26px);border-color:#e2eae2;border-radius:16px}
+.landlord-dashboard-overview,.landlord-dashboard-list-section{gap:19px}
+.landlord-dashboard-section-title{align-items:center}
+.landlord-dashboard-section-title>div>span{font-size:9px;letter-spacing:1.15px}
+.landlord-dashboard-section-title h3{font-size:20px;letter-spacing:-.2px}
+.landlord-dashboard-section-title>span,.landlord-dashboard-section-title>button{font-size:12px}
+.landlord-dashboard-overview-grid{gap:12px}
+.landlord-dashboard-overview-grid>button{gap:11px;min-height:188px;padding:18px;border-color:#e3ebe3;border-radius:15px;background:linear-gradient(150deg,#fff,#f8fbf8);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.landlord-dashboard-overview-grid>button:hover{transform:translateY(-2px);border-color:#bcd7bf;box-shadow:0 10px 22px #173d250c}
+.landlord-overview-icon{width:42px;height:42px;border-radius:13px;font-size:15px}
+.landlord-dashboard-overview-grid strong{font-size:14px;line-height:1.4}
+.landlord-dashboard-overview-grid small{font-size:12px;line-height:1.55}
+.landlord-dashboard-overview-grid b{font-size:11px}
+.landlord-dashboard-recent{gap:9px;padding-top:18px}
+.landlord-dashboard-recent>article{grid-template-columns:10px minmax(0,1fr);gap:12px;padding:13px;border:1px solid #e9efe9;border-radius:11px;background:#fff}
+.landlord-dashboard-recent>article.unread{border-color:#d4e7d6;background:#f4faf4}
+.landlord-notification-dot{width:8px;height:8px;margin-top:5px}
+.landlord-dashboard-recent>article>div{gap:5px}
+.landlord-dashboard-recent strong,.landlord-notification-row strong{font-size:12px}
+.landlord-dashboard-recent p,.landlord-notification-row p{font-size:11px;line-height:1.55}
+.landlord-dashboard-recent small,.landlord-notification-row small{font-size:10px}
+.landlord-dashboard-muted{padding:16px;font-size:11px}
+.landlord-record-card{gap:18px;padding:17px;border-radius:14px}
+.landlord-record-main h4{font-size:15px}
+.landlord-record-main h4>span{font-size:12px}
+.landlord-record-main>p{font-size:11px;line-height:1.55}
+.landlord-record-status{padding:5px 9px;font-size:9px;letter-spacing:.55px}
+.landlord-record-details{gap:11px 22px;margin-top:9px}
+.landlord-record-details>span{gap:4px;min-width:115px}
+.landlord-record-details small{font-size:9px;letter-spacing:.5px}
+.landlord-record-details b{font-size:11px}
+.landlord-record-main blockquote{margin-top:8px;padding:11px 13px;font-size:11px;line-height:1.6}
+.landlord-record-actions{min-width:230px;flex-basis:255px;gap:10px}
+.landlord-record-actions label,.landlord-payment-form label,.landlord-issue-update label{gap:6px;font-size:10px}
+.landlord-record-actions input,.landlord-payment-form input,.landlord-payment-form select,.landlord-issue-update select,.landlord-issue-update textarea{min-height:41px;padding:9px 11px;border-radius:9px;font-size:11px}
+.landlord-record-actions .outline-button,.landlord-record-actions .primary-button{min-height:39px;padding:0 12px;font-size:10px}
+.landlord-room-number{width:58px;height:58px;flex-basis:58px;border-radius:15px;font-size:16px}
+.landlord-payment-form{gap:10px;padding-top:14px}
+.landlord-payment-form .primary-button{min-height:41px;padding:0 13px;font-size:10px}
+.landlord-payment-ledger{gap:9px;padding-top:17px}
+.landlord-payment-ledger>h4{font-size:14px}
+.landlord-payment-ledger>article{gap:14px;padding:12px;border:1px solid #e7eee7;border-radius:11px;background:#fafcfa}
+.landlord-payment-ledger>article>span:first-child strong{font-size:11px}
+.landlord-payment-ledger>article small{font-size:10px}
+.landlord-payment-ledger>article>span:nth-child(2) b{font-size:12px}
+.landlord-payment-review-actions{gap:7px}
+.landlord-payment-review-actions .primary-button,.landlord-payment-review-actions .outline-button{min-height:34px;padding:0 11px;font-size:9px}
+.landlord-issue-icon{width:42px;height:42px;flex-basis:42px;border-radius:13px;font-size:18px}
+.landlord-issue-update{grid-template-columns:180px minmax(0,1fr) auto;gap:10px;margin-top:12px}
+.landlord-issue-update .outline-button{min-height:41px;padding:0 13px;font-size:10px}
+.landlord-notification-row{gap:12px;padding:14px;border-radius:12px}
+.landlord-notification-icon{width:39px;height:39px;flex-basis:39px;border-radius:12px;font-size:11px}
+.landlord-notification-row>div{gap:5px}
+.landlord-notification-row .student-save-link{font-size:10px}
+.landlord-dashboard-empty{min-height:235px;gap:9px;padding:30px;border-radius:15px}
+.landlord-dashboard-empty>span{width:48px;height:48px;border-radius:15px;font-size:22px}
+.landlord-dashboard-empty h3{font-size:16px}
+.landlord-dashboard-empty p{max-width:500px;font-size:11px;line-height:1.65}
+.landlord-dashboard-empty .outline-button{min-height:39px;padding:0 15px;font-size:10px}
+@media(max-width:1050px){.landlord-dashboard-nav>button{padding-inline:10px}.landlord-dashboard-nav>button{font-size:10px}}
+@media(max-width:760px){.landlord-dashboard-nav{margin-inline:-2px}.landlord-dashboard-nav>button{justify-content:flex-start;min-height:43px}.landlord-dashboard-overview-grid{grid-template-columns:1fr}.landlord-dashboard-overview-grid>button{min-height:145px}.landlord-dashboard-overview-grid b{margin-top:auto}.landlord-record-card{flex-direction:row}.landlord-record-actions{min-width:210px;flex:0 1 230px}.landlord-issue-update{grid-template-columns:1fr 1fr}.landlord-issue-update .outline-button{grid-column:1/-1;justify-self:start}}
+@media(max-width:600px){.landlord-dashboard{gap:16px;padding:15px;border-radius:16px}.landlord-dashboard-heading{align-items:flex-start;flex-direction:column}.landlord-dashboard-heading h2{font-size:23px}.landlord-dashboard-heading p{font-size:12px}.landlord-dashboard-heading-actions{width:100%;justify-content:space-between}.landlord-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.landlord-dashboard-stats>article{min-height:74px;gap:9px;padding:10px}.landlord-dashboard-stats small{font-size:10px}.landlord-dashboard-stats strong{font-size:22px}.landlord-dashboard-stat-icon{width:35px;height:35px;flex-basis:35px;font-size:16px}.landlord-dashboard-nav{gap:4px;padding:5px}.landlord-dashboard-nav>button{gap:6px;min-height:40px;padding:7px 9px;font-size:10px}.landlord-dashboard-nav>button>span{width:22px;height:22px;flex-basis:22px;font-size:11px}.landlord-dashboard-content{min-height:230px;padding:13px}.landlord-dashboard-section-title h3{font-size:17px}.landlord-dashboard-section-title>span,.landlord-dashboard-section-title>button{font-size:10px}.landlord-dashboard-overview-grid>button{min-height:150px;padding:15px}.landlord-dashboard-overview-grid strong{font-size:13px}.landlord-dashboard-overview-grid small{font-size:11px}.landlord-record-card{flex-direction:column;padding:14px}.landlord-record-actions{min-width:0;flex:1}.landlord-record-main h4{font-size:14px}.landlord-record-main>p{font-size:10px}.landlord-record-details{gap:9px 14px}.landlord-record-details>span{min-width:calc(50% - 14px)}.landlord-payment-ledger>article{grid-template-columns:minmax(0,1fr) auto;gap:9px}.landlord-payment-ledger>article>.landlord-record-status,.landlord-payment-ledger>article>.landlord-payment-review-actions{grid-column:1/-1}.landlord-payment-form{grid-template-columns:1fr 1fr}.landlord-payment-form .primary-button{grid-column:1/-1}.landlord-issue-update{grid-template-columns:1fr}.landlord-issue-update .outline-button{grid-column:auto}.landlord-dashboard-empty{min-height:190px;padding:20px}}

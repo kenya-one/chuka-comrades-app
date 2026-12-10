@@ -1,0 +1,126 @@
+.digital-twin-page {
+  --twin-ink: #173153;
+  --twin-muted: #6c7c8d;
+  --twin-line: #e2eaf1;
+  --twin-green: #14966f;
+  width: min(1440px, calc(100% - 40px));
+  margin: 28px auto 64px;
+  color: var(--twin-ink);
+}
+
+.digital-twin-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.03fr) minmax(360px, .97fr);
+  gap: clamp(24px, 5vw, 76px);
+  align-items: center;
+  padding: clamp(28px, 5vw, 66px);
+  overflow: hidden;
+  border: 1px solid #dfe9ed;
+  border-radius: 30px;
+  background: radial-gradient(circle at 95% 5%, rgba(66, 190, 153, .13), transparent 34%), linear-gradient(125deg, #f8fbff, #f1faf6 76%, #edf8f7);
+}
+
+.digital-twin-hero-copy { max-width: 690px; }
+.digital-twin-eyebrow { display: inline-flex; gap: 9px; align-items: center; color: #3b705f; font-size: 11px; font-weight: 850; letter-spacing: .13em; }
+.digital-twin-eyebrow > span, .digital-twin-live-badge i { width: 8px; height: 8px; border-radius: 50%; background: #24a77c; box-shadow: 0 0 0 4px rgba(36, 167, 124, .12); }
+.digital-twin-hero h1 { max-width: 660px; margin: 18px 0 13px; color: #173153; font-size: clamp(38px, 5vw, 68px); line-height: 1.02; letter-spacing: -.055em; }
+.digital-twin-hero h1 em { color: #148e6b; font-style: normal; }
+.digital-twin-hero-copy > p { max-width: 600px; margin: 0; color: #607284; font-size: 16px; line-height: 1.7; }
+.digital-twin-search { display: flex; align-items: center; gap: 12px; width: min(620px, 100%); height: 58px; margin-top: 29px; padding: 0 18px; border: 1px solid #d7e3e8; border-radius: 16px; background: #fff; box-shadow: 0 10px 32px rgba(27, 62, 75, .07); }
+.digital-twin-search > span { color: #607f8c; font-size: 26px; line-height: 1; }
+.digital-twin-search input { flex: 1; min-width: 0; border: 0; outline: 0; color: #203954; background: transparent; font: inherit; }
+.digital-twin-search input::placeholder { color: #8c9ba8; }
+.digital-twin-search button { display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 50%; color: #597082; background: #eef4f4; font-size: 21px; cursor: pointer; }
+.digital-twin-scope { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; color: #738393; font-size: 12px; }
+.digital-twin-scope strong { color: #416255; font-weight: 700; }
+
+.digital-twin-map-card { overflow: hidden; border: 1px solid rgba(202, 220, 222, .95); border-radius: 22px; background: white; box-shadow: 0 20px 54px rgba(36, 72, 81, .1); }
+.digital-twin-map-heading { display: flex; align-items: center; gap: 12px; padding: 16px 18px; }
+.digital-twin-map-heading > div { display: grid; gap: 3px; min-width: 0; }
+.digital-twin-map-heading strong { color: #203a55; font-size: 14px; }
+.digital-twin-map-heading small { color: #82909c; font-size: 11px; }
+.digital-twin-map-heading > a { margin-left: auto; color: #148e6b; font-size: 12px; font-weight: 750; text-decoration: none; white-space: nowrap; }
+.digital-twin-map-pin { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border-radius: 13px; color: #138d69; background: #e5f6ef; font-size: 24px; }
+.digital-twin-map-card iframe { display: block; width: 100%; height: clamp(225px, 27vw, 320px); border: 0; background: #e9f0e8; }
+.digital-twin-map-card > p { margin: 0; padding: 11px 16px 13px; color: #738393; font-size: 11px; }
+
+.digital-twin-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin: 20px 0 48px; }
+.digital-twin-stats article { display: flex; min-height: 86px; align-items: center; gap: 14px; padding: 15px 18px; border: 1px solid var(--twin-line); border-radius: 18px; background: #fff; }
+.digital-twin-stats article > div { display: grid; gap: 4px; }
+.digital-twin-stats small { color: #728293; font-size: 12px; }
+.digital-twin-stats strong { color: #203a55; font-size: 22px; line-height: 1; }
+.digital-twin-stat-icon { display: grid; width: 45px; height: 45px; flex: 0 0 45px; place-items: center; border-radius: 14px; font-size: 21px; font-weight: 800; }
+.digital-twin-stat-icon.business { color: #137f67; background: #e5f7f0; }
+.digital-twin-stat-icon.events { color: #3e6db1; background: #eaf1ff; }
+.digital-twin-stat-icon.clubs { color: #7953ad; background: #f3edff; }
+.digital-twin-stat-icon.hostels { color: #bc7444; background: #fff2e8; }
+
+.digital-twin-directory { padding: 0 2px; }
+.digital-twin-directory-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 21px; }
+.digital-twin-directory-heading h2 { margin: 8px 0 5px; color: #173153; font-size: clamp(25px, 3vw, 34px); letter-spacing: -.03em; }
+.digital-twin-directory-heading p { margin: 0; color: #6b7c8d; font-size: 14px; }
+.digital-twin-live-badge { display: inline-flex; gap: 9px; align-items: center; padding: 9px 12px; border: 1px solid #cfe9df; border-radius: 999px; color: #28785d; background: #f0fbf6; font-size: 12px; font-weight: 750; white-space: nowrap; }
+.digital-twin-live-badge i { width: 7px; height: 7px; box-shadow: none; }
+.digital-twin-filters { display: flex; gap: 8px; overflow-x: auto; padding: 3px 1px 13px; scrollbar-width: thin; }
+.digital-twin-filters button { display: inline-flex; flex: 0 0 auto; gap: 9px; align-items: center; padding: 10px 13px; border: 1px solid #dce6ed; border-radius: 999px; color: #50657a; background: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.digital-twin-filters button.selected { border-color: #1a9571; color: #fff; background: #1a9571; }
+.digital-twin-filters button small { color: inherit; opacity: .72; font-size: 10px; }
+.digital-twin-source-error { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin: 5px 0 15px; padding: 11px 14px; border: 1px solid #f0d9c8; border-radius: 12px; color: #8c5136; background: #fff9f4; font-size: 12px; }
+.digital-twin-source-error button { border: 0; color: #176f5b; background: transparent; font: inherit; font-weight: 800; cursor: pointer; }
+.digital-twin-entry-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.digital-twin-entry { display: flex; min-height: 230px; flex-direction: column; padding: 18px; border: 1px solid #e0e9ee; border-radius: 18px; background: #fff; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.digital-twin-entry:hover { transform: translateY(-2px); border-color: #c6ddd8; box-shadow: 0 14px 30px rgba(35, 67, 78, .08); }
+.digital-twin-entry-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.digital-twin-entry-top > small { color: #8795a1; font-size: 10px; }
+.digital-twin-kind { padding: 5px 8px; border-radius: 999px; color: #176d58; background: #eaf7f1; font-size: 9px; font-weight: 850; letter-spacing: .06em; }
+.digital-twin-kind-event { color: #3e62a6; background: #eef3ff; }
+.digital-twin-kind-club { color: #7953ad; background: #f4efff; }
+.digital-twin-kind-hostel { color: #a35f35; background: #fff2e8; }
+.digital-twin-kind-learning { color: #236c9a; background: #eaf6fd; }
+.digital-twin-entry h3 { margin: 15px 0 4px; color: #203a55; font-size: 17px; line-height: 1.3; }
+.digital-twin-entry-subtitle { color: #4c8571; font-size: 11px; font-weight: 750; text-transform: capitalize; }
+.digital-twin-entry p { margin: 10px 0 0; color: #697b8b; font-size: 12px; line-height: 1.55; }
+.digital-twin-seller-items { display: grid; gap: 4px; margin-top: 12px; padding: 10px; border-radius: 11px; background: #f4f8f7; }
+.digital-twin-seller-items strong { color: #426453; font-size: 10px; }
+.digital-twin-seller-items span { overflow: hidden; color: #6c7c8d; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.digital-twin-entry-footer { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-top: auto; padding-top: 16px; }
+.digital-twin-entry-footer > a, .digital-twin-entry-footer > span { overflow: hidden; color: #6c7c8d; font-size: 10px; text-overflow: ellipsis; text-decoration: none; white-space: nowrap; }
+.digital-twin-entry-footer > a:hover { color: #138d69; text-decoration: underline; }
+.digital-twin-entry-footer button { flex: 0 0 auto; padding: 8px 10px; border: 0; border-radius: 9px; color: #147b60; background: #edf8f3; font: inherit; font-size: 10px; font-weight: 800; cursor: pointer; }
+.digital-twin-entry-footer button b { margin-left: 4px; }
+.digital-twin-empty { display: grid; min-height: 200px; place-content: center; justify-items: center; padding: 30px; border: 1px dashed #d2e0e5; border-radius: 18px; text-align: center; }
+.digital-twin-empty > span { color: #4f8d7c; font-size: 29px; }
+.digital-twin-empty h3 { margin: 8px 0 5px; color: #28445f; }
+.digital-twin-empty p { max-width: 420px; margin: 0; color: #748392; font-size: 13px; line-height: 1.5; }
+.digital-twin-privacy-note { display: flex; gap: 12px; align-items: flex-start; max-width: 820px; margin: 28px auto 0; padding: 16px 19px; border: 1px solid #e0e9e7; border-radius: 15px; color: #6a7b84; background: #f8fbfa; }
+.digital-twin-privacy-note > span { color: #368d70; font-size: 20px; }
+.digital-twin-privacy-note p { margin: 0; font-size: 11px; line-height: 1.65; }
+.digital-twin-privacy-note strong { color: #3c6356; }
+
+@media (max-width: 980px) {
+  .digital-twin-hero { grid-template-columns: minmax(0, 1fr); }
+  .digital-twin-map-card { width: min(700px, 100%); }
+  .digital-twin-entry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .digital-twin-page { width: min(100% - 22px, 1440px); margin-top: 14px; }
+  .digital-twin-hero { gap: 21px; padding: 23px 17px; border-radius: 21px; }
+  .digital-twin-hero h1 { font-size: 39px; }
+  .digital-twin-hero-copy > p { font-size: 14px; }
+  .digital-twin-search { height: 52px; margin-top: 21px; padding: 0 13px; }
+  .digital-twin-map-heading { gap: 9px; padding: 13px; }
+  .digital-twin-map-heading > a { font-size: 10px; }
+  .digital-twin-map-card iframe { height: 220px; }
+  .digital-twin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 12px 0 35px; }
+  .digital-twin-stats article { min-height: 72px; gap: 9px; padding: 11px; }
+  .digital-twin-stat-icon { width: 38px; height: 38px; flex-basis: 38px; }
+  .digital-twin-stats small { font-size: 10px; }
+  .digital-twin-stats strong { font-size: 19px; }
+  .digital-twin-directory-heading { align-items: flex-start; }
+  .digital-twin-directory-heading p { max-width: 285px; font-size: 12px; line-height: 1.5; }
+  .digital-twin-live-badge { gap: 6px; padding: 7px 9px; font-size: 10px; }
+  .digital-twin-entry-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .digital-twin-entry { min-height: 198px; padding: 15px; }
+  .digital-twin-entry-footer { padding-top: 12px; }
+}

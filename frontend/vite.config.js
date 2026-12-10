@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: process.env.GITHUB_PAGES === 'true' ? '/chuka-comrades-app/' : '/',
+  base: process.env.GITHUB_PAGES === 'true' ? '/chuka-next-gen/' : '/',
   devtools: {
     // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
