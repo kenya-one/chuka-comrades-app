@@ -1,6 +1,7 @@
 import { auth } from './firebase'
+import { apiEndpoint } from './apiConfig'
 
-const SOKO_API_URL = import.meta.env.VITE_SOKO_API_URL || 'http://127.0.0.1:8000/soko.php'
+const SOKO_API_URL = apiEndpoint(import.meta.env.VITE_SOKO_API_URL, 'soko.php')
 
 async function request({ query = '', body = null } = {}) {
   const token = await auth.currentUser?.getIdToken()

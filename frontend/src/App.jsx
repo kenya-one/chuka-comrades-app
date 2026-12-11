@@ -17,6 +17,7 @@ import {
 } from 'firebase/auth'
 import { supabase } from './lib/supabase'
 import { auth, googleProvider } from './lib/firebase'
+import { apiEndpoint } from './lib/apiConfig'
 import Preloader from './components/Preloader'
 import CommunityFeed from './components/CommunityFeed'
 import DigitalTwinPage from './components/DigitalTwinPage'
@@ -70,7 +71,7 @@ function NavIcon({ name }) {
   return <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>
 }
 
-const STUDENT_API_URL = import.meta.env.VITE_STUDENT_API_URL || 'http://127.0.0.1:8000/index.php'
+const STUDENT_API_URL = apiEndpoint(import.meta.env.VITE_STUDENT_API_URL, 'index.php')
 const STUDENT_LEARNING_API_URL = import.meta.env.VITE_STUDENT_LEARNING_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'learning.php')
 const APP_ACCOUNT_API_URL = import.meta.env.VITE_APP_ACCOUNT_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'account.php')
 const LANDLORD_API_URL = import.meta.env.VITE_LANDLORD_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'landlord.php')
@@ -85,11 +86,21 @@ async function authenticatedApiFetch(url, options = {}) {
   const headers = new Headers(options.headers || {})
   let token = await user.getIdToken()
   headers.set('Authorization', `Bearer ${token}`)
-  let response = await fetch(url, { ...options, headers })
+  const sendRequest = async () => {
+    try {
+      return await fetch(url, { ...options, headers })
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error('The account service could not be reached. The laptop API must be running and GitHub Pages needs its public HTTPS address; localhost only works on the laptop.')
+      }
+      throw error
+    }
+  }
+  let response = await sendRequest()
   if (response.status === 401 && auth.currentUser === user) {
     token = await user.getIdToken(true)
     headers.set('Authorization', `Bearer ${token}`)
-    response = await fetch(url, { ...options, headers })
+    response = await sendRequest()
   }
   return response
 }
@@ -316,10 +327,9 @@ function formatClassDate(value) {
   return new Intl.DateTimeFormat('en-KE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Nairobi' }).format(date)
 }
 
-const LOCAL_PHP_API_ORIGIN = `${window.location.protocol}//${window.location.hostname || '127.0.0.1'}:8000`
-const EVENTS_API_URL = import.meta.env.VITE_EVENTS_API_URL || `${LOCAL_PHP_API_ORIGIN}/events.php`
-const EVENTS_PAYMENTS_API_URL = import.meta.env.VITE_EVENTS_PAYMENTS_API_URL || `${LOCAL_PHP_API_ORIGIN}/events_payments.php`
-const YOUTUBE_API_URL = import.meta.env.VITE_YOUTUBE_API_URL || 'http://127.0.0.1:8000/youtube.php'
+const EVENTS_API_URL = apiEndpoint(import.meta.env.VITE_EVENTS_API_URL, 'events.php')
+const EVENTS_PAYMENTS_API_URL = apiEndpoint(import.meta.env.VITE_EVENTS_PAYMENTS_API_URL, 'events_payments.php')
+const YOUTUBE_API_URL = apiEndpoint(import.meta.env.VITE_YOUTUBE_API_URL, 'youtube.php')
 
 async function searchLearningVideos(query) {
   const response = await authenticatedApiFetch(`${YOUTUBE_API_URL}?q=${encodeURIComponent(query)}`)

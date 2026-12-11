@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { auth } from '../lib/firebase'
+import { apiEndpoint } from '../lib/apiConfig'
 import { WhatsAppLogo } from './BrandLogos'
 import './SokoWhatsAppAgentAdmin.css'
 
-const API_URL = import.meta.env.VITE_SOKO_AGENT_API_URL || 'http://127.0.0.1:8000/soko_whatsapp_agent.php'
+const API_URL = apiEndpoint(import.meta.env.VITE_SOKO_AGENT_API_URL, 'soko_whatsapp_agent.php')
 
 async function request(action) {
   const token = await auth.currentUser?.getIdToken()

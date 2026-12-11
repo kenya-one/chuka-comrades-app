@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { auth } from '../lib/firebase'
+import { apiEndpoint } from '../lib/apiConfig'
 import './StudentAccommodationPanel.css'
 
-const API_URL = import.meta.env.VITE_LANDLORD_MANAGEMENT_API_URL || 'http://127.0.0.1:8000/hostel_management.php'
+const API_URL = apiEndpoint(import.meta.env.VITE_LANDLORD_MANAGEMENT_API_URL, 'hostel_management.php')
 
 async function request(method = 'GET', payload = null) {
   const user = auth.currentUser

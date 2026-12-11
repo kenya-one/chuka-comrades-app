@@ -1,6 +1,7 @@
 import { auth } from './firebase'
+import { apiEndpoint } from './apiConfig'
 
-const COMMUNITY_API_URL = import.meta.env.VITE_COMMUNITY_API_URL || 'http://127.0.0.1:8000/community.php'
+const COMMUNITY_API_URL = apiEndpoint(import.meta.env.VITE_COMMUNITY_API_URL, 'community.php')
 const ASSISTANT_API_URL = import.meta.env.VITE_ASSISTANT_API_URL || COMMUNITY_API_URL.replace(/community\.php(?:\?.*)?$/, 'assistant.php')
 
 async function request(url, { method = 'GET', body } = {}) {
