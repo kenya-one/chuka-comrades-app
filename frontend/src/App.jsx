@@ -72,13 +72,13 @@ function NavIcon({ name }) {
 }
 
 const STUDENT_API_URL = apiEndpoint(import.meta.env.VITE_STUDENT_API_URL, 'index.php')
-const STUDENT_LEARNING_API_URL = import.meta.env.VITE_STUDENT_LEARNING_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'learning.php')
-const APP_ACCOUNT_API_URL = import.meta.env.VITE_APP_ACCOUNT_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'account.php')
-const LANDLORD_API_URL = import.meta.env.VITE_LANDLORD_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'landlord.php')
-const LANDLORD_ADMIN_API_URL = import.meta.env.VITE_LANDLORD_ADMIN_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'landlord_admin.php')
-const LANDLORD_HOSTELS_API_URL = import.meta.env.VITE_LANDLORD_HOSTELS_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'landlord_hostels.php')
-const LANDLORD_MANAGEMENT_API_URL = import.meta.env.VITE_LANDLORD_MANAGEMENT_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'hostel_management.php')
-const PUBLIC_HOSTELS_API_URL = import.meta.env.VITE_PUBLIC_HOSTELS_API_URL || STUDENT_API_URL.replace(/index\.php(?:\?.*)?$/, 'hostel_public.php')
+const STUDENT_LEARNING_API_URL = apiEndpoint(import.meta.env.VITE_STUDENT_LEARNING_API_URL, 'learning.php')
+const APP_ACCOUNT_API_URL = apiEndpoint(import.meta.env.VITE_APP_ACCOUNT_API_URL, 'account.php')
+const LANDLORD_API_URL = apiEndpoint(import.meta.env.VITE_LANDLORD_API_URL, 'landlord.php')
+const LANDLORD_ADMIN_API_URL = apiEndpoint(import.meta.env.VITE_LANDLORD_ADMIN_API_URL, 'landlord_admin.php')
+const LANDLORD_HOSTELS_API_URL = apiEndpoint(import.meta.env.VITE_LANDLORD_HOSTELS_API_URL, 'landlord_hostels.php')
+const LANDLORD_MANAGEMENT_API_URL = apiEndpoint(import.meta.env.VITE_LANDLORD_MANAGEMENT_API_URL, 'hostel_management.php')
+const PUBLIC_HOSTELS_API_URL = apiEndpoint(import.meta.env.VITE_PUBLIC_HOSTELS_API_URL, 'hostel_public.php')
 
 async function authenticatedApiFetch(url, options = {}) {
   const user = auth.currentUser
