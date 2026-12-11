@@ -166,6 +166,8 @@
 .landlord-record-details b{font-size:11px}
 .landlord-record-main blockquote{margin-top:8px;padding:11px 13px;font-size:11px;line-height:1.6}
 .landlord-record-actions{min-width:230px;flex-basis:255px;gap:10px}
+.landlord-move-card{align-items:flex-start}
+.landlord-move-date-note{padding:8px 10px;border-radius:8px;background:#f1f7f1;color:#42674a!important;font-size:10px!important}
 .landlord-record-actions label,.landlord-payment-form label,.landlord-issue-update label{gap:6px;font-size:10px}
 .landlord-record-actions input,.landlord-payment-form input,.landlord-payment-form select,.landlord-issue-update select,.landlord-issue-update textarea{min-height:41px;padding:9px 11px;border-radius:9px;font-size:11px}
 .landlord-record-actions .outline-button,.landlord-record-actions .primary-button{min-height:39px;padding:0 12px;font-size:10px}

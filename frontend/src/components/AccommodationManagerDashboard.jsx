@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { printHostelReceipt } from '../lib/hostelReceipt'
 import './AccommodationManagerDashboard.css'
 
 const sections = [
   { id: 'overview', label: 'Overview', icon: '▦' },
   { id: 'students', label: 'Find a student', icon: '⌕' },
+  { id: 'rooms', label: 'Rooms & roommates', icon: '⌂' },
+  { id: 'payments', label: 'Payment records', icon: 'KSh' },
   { id: 'hostels', label: 'Find a hostel', icon: '⌂' },
   { id: 'issues', label: 'Escalated issues', icon: '⚒' },
   { id: 'notifications', label: 'Notifications', icon: '♧' },
@@ -38,8 +41,15 @@ export default function AccommodationManagerDashboard({ request, logoUrl, onOpen
   const [hostelResults, setHostelResults] = useState([])
   const [hostelLoading, setHostelLoading] = useState(false)
   const [issueNotes, setIssueNotes] = useState({})
+  const [rooming, setRooming] = useState(null)
+  const [roomingLoading, setRoomingLoading] = useState(false)
+  const [paymentRecords, setPaymentRecords] = useState(null)
+  const [paymentLoading, setPaymentLoading] = useState(false)
+  const [paymentQuery, setPaymentQuery] = useState('')
+  const [paymentStatus, setPaymentStatus] = useState('all')
+  const [paymentPage, setPaymentPage] = useState(1)
 
-  async function refreshDashboard() {
+  const refreshDashboard = useCallback(async () => {
     setLoading(true)
     setError('')
     try {
@@ -50,9 +60,9 @@ export default function AccommodationManagerDashboard({ request, logoUrl, onOpen
     } finally {
       setLoading(false)
     }
-  }
+  }, [request])
 
-  useEffect(() => { void refreshDashboard() }, [])
+  useEffect(() => { const timer = window.setTimeout(() => void refreshDashboard(), 0); return () => window.clearTimeout(timer) }, [refreshDashboard])
 
   async function searchStudent(event) {
     event.preventDefault()
@@ -88,6 +98,25 @@ export default function AccommodationManagerDashboard({ request, logoUrl, onOpen
     }
   }
 
+  async function loadRooming() {
+    setRoomingLoading(true)
+    setError('')
+    try { setRooming(await request('GET', null, '?view=rooming')) }
+    catch (requestError) { setError(requestError.message || 'Room and roommate records could not be loaded.') }
+    finally { setRoomingLoading(false) }
+  }
+
+  async function loadPayments(page = 1, status = paymentStatus, query = paymentQuery) {
+    setPaymentLoading(true)
+    setError('')
+    try {
+      const params = new URLSearchParams({ view: 'payments', page: String(page), status, q: query.trim() })
+      setPaymentRecords(await request('GET', null, `?${params.toString()}`))
+      setPaymentPage(page)
+    } catch (requestError) { setError(requestError.message || 'Payment records could not be loaded.') }
+    finally { setPaymentLoading(false) }
+  }
+
   async function updateIssue(issue, status) {
     setBusy(true)
     setError('')
@@ -120,7 +149,7 @@ export default function AccommodationManagerDashboard({ request, logoUrl, onOpen
   const metrics = dashboard?.metrics || {}
   const issues = dashboard?.issues || []
   const notifications = dashboard?.notifications || []
-  const unreadCount = useMemo(() => notifications.filter((item) => !item.read_at).length, [notifications])
+  const unreadCount = notifications.filter((item) => !item.read_at).length
 
   return <section className="manager-dashboard" aria-label="Student accommodation manager dashboard">
     <header className="manager-dashboard-heading">
@@ -143,7 +172,7 @@ export default function AccommodationManagerDashboard({ request, logoUrl, onOpen
 
     <div className="manager-dashboard-layout">
       <nav className="manager-dashboard-nav" aria-label="Accommodation manager sections">
-        {sections.map((item) => <button type="button" key={item.id} className={section === item.id ? 'selected' : ''} onClick={() => { setSection(item.id); setError(''); setNotice('') }} aria-current={section === item.id ? 'page' : undefined}><span>{item.icon}</span>{item.label}{item.id === 'issues' && issues.length > 0 && <b>{issues.length}</b>}{item.id === 'notifications' && unreadCount > 0 && <b>{unreadCount}</b>}</button>)}
+        {sections.map((item) => <button type="button" key={item.id} className={section === item.id ? 'selected' : ''} onClick={() => { setSection(item.id); setError(''); setNotice(''); if (item.id === 'rooms') void loadRooming(); if (item.id === 'payments') void loadPayments(1) }} aria-current={section === item.id ? 'page' : undefined}><span>{item.icon}</span>{item.label}{item.id === 'issues' && issues.length > 0 && <b>{issues.length}</b>}{item.id === 'notifications' && unreadCount > 0 && <b>{unreadCount}</b>}</button>)}
       </nav>
 
       <div className="manager-dashboard-content" aria-live="polite">
@@ -160,8 +189,12 @@ export default function AccommodationManagerDashboard({ request, logoUrl, onOpen
         {section === 'students' && <>
           <div className="manager-section-title"><div><span className="eyebrow">STUDENT LOOKUP</span><h2>Find a student by registration number</h2><p>Only accommodation details needed to support the student are shown.</p></div></div>
           <form className="manager-search-form" onSubmit={searchStudent}><label htmlFor="manager-student-registration">Registration number</label><div><input id="manager-student-registration" value={registration} onChange={(event) => setRegistration(event.target.value)} placeholder="Enter all or part of a registration number" minLength={2} required/><button type="submit" disabled={studentLoading}>{studentLoading ? 'Searching…' : 'Search student'}</button></div></form>
-          {studentResults.length ? <div className="manager-search-results">{studentResults.map((student, index) => <article className="manager-record-card" key={`${student.firebase_uid}-${student.hostel_name || 'none'}-${index}`}><header><div><span className={`manager-record-status ${student.assignment_status === 'active' ? 'active' : ''}`}>{student.assignment_status === 'active' ? 'ROOM ASSIGNED' : 'NO ACTIVE ROOM'}</span><h3>{student.full_name || 'Student'}</h3><p>{student.registration_number}</p></div><a href={`tel:${student.phone}`}>Call student</a></header><div className="manager-record-grid"><span><small>PHONE</small><strong>{student.phone || 'Not provided'}</strong></span><span><small>HOSTEL</small><strong>{student.hostel_name || 'Not assigned'}</strong></span><span><small>ROOM</small><strong>{student.room_number ? `${student.room_number} · ${student.room_type || 'Room'}` : 'Not assigned'}</strong></span><span><small>ROOMMATES</small><strong>{student.roommates || 'None listed'}</strong></span><span><small>RENT PAYMENT</small><strong>{statusLabel(student.latest_rent_status)}</strong></span><span><small>DEPOSIT PAYMENT</small><strong>{statusLabel(student.latest_deposit_status)}</strong></span>{student.hostel_area && <span><small>HOSTEL LOCATION</small><strong>{student.hostel_area}</strong></span>}</div></article>)}</div> : !studentLoading && registration.length > 1 && <div className="manager-empty manager-search-empty">Search for a registration number to see matching student accommodation records.</div>}
+          {studentResults.length ? <div className="manager-search-results">{studentResults.map((student, index) => { const move = String(student.latest_move || '').split('|'); return <article className="manager-record-card" key={`${student.firebase_uid}-${student.hostel_name || 'none'}-${index}`}><header><div><span className={`manager-record-status ${student.assignment_status === 'active' ? 'active' : ''}`}>{student.assignment_status === 'scheduled' ? `MOVE SCHEDULED · ${student.scheduled_start_date}` : student.assignment_status === 'active' ? 'ROOM ASSIGNED' : 'NO ACTIVE ROOM'}</span><h3>{student.full_name || 'Student'}</h3><p>{student.registration_number}</p></div><a href={`tel:${student.phone}`}>Call student</a></header><div className="manager-record-grid"><span><small>PHONE</small><strong>{student.phone || 'Not provided'}</strong></span><span><small>HOSTEL</small><strong>{student.hostel_name || 'Not assigned'}</strong></span><span><small>ROOM</small><strong>{student.room_number ? `${student.room_number} · ${student.room_type || 'Room'}` : 'Not assigned'}</strong></span><span><small>ROOMMATES</small><strong>{student.roommates || 'None listed'}</strong></span><span><small>RENT PAYMENT</small><strong>{statusLabel(student.latest_rent_status)}</strong></span><span><small>DEPOSIT PAYMENT</small><strong>{statusLabel(student.latest_deposit_status)}</strong></span>{student.hostel_area && <span><small>HOSTEL LOCATION</small><strong>{student.hostel_area}</strong></span>}{move.length > 1 && <span className="manager-student-move"><small>HOSTEL MOVE</small><strong>{move[0].replaceAll('_',' ')} · {move[1]} → {move[2]} · out {move[3]} · in {move[4]}</strong></span>}</div></article> })}</div> : !studentLoading && registration.length > 1 && <div className="manager-empty manager-search-empty">Search for a registration number to see matching student accommodation records.</div>}
         </>}
+
+        {section === 'rooms' && <><div className="manager-section-title"><div><span className="eyebrow">ROOMING &amp; GROUPS</span><h2>Room assignments and roommate groups</h2><p>Active residents, scheduled moves, and group applications across verified hostels.</p></div><button type="button" onClick={() => void loadRooming()} disabled={roomingLoading}>{roomingLoading ? 'Refreshing…' : 'Refresh'}</button></div>{roomingLoading && !rooming ? <p className="manager-empty">Loading room records…</p> : <div className="manager-search-results">{(rooming?.assignments || []).map((room) => <article className="manager-record-card" key={`room-${room.id}`}><header><div><span className={`manager-record-status ${room.status === 'active' ? 'active' : ''}`}>{room.status === 'scheduled' ? `SCHEDULED · ${room.scheduled_start_date}` : 'ROOM ASSIGNED'}</span><h3>{room.student_name} · {room.registration_number}</h3><p>{room.hostel_name} · Room {room.room_number} · {room.room_type}</p></div></header><div className="manager-record-grid"><span><small>LANDLORD</small><strong>{room.student_phone || 'Student contact unavailable'}</strong></span><span><small>RENT PERIOD</small><strong>{money(room.rent_kes)} / {room.rent_period}</strong></span><span><small>DEPOSIT</small><strong>{money(room.deposit_kes)}</strong></span><span><small>ROOMMATES</small><strong>{room.roommates || 'None listed'}</strong></span></div></article>)}{(rooming?.pending_groups || []).map((group) => <article className="manager-record-card" key={`group-${group.id}`}><header><div><span className="manager-record-status">GROUP REQUEST · {group.status}</span><h3>{group.hostel_name} · {group.room_type} {group.requested_room_number}</h3><p>Organizer {group.organizer_name} · {group.organizer_registration}</p></div></header><p>{(group.group_members || []).map((member) => `${member.full_name} (${member.registration_number}) · ${member.status}`).join(' · ')}</p></article>)}{(rooming?.moves || []).map((move) => <article className="manager-record-card" key={`move-${move.id}`}><header><div><span className={`manager-record-status ${move.status === 'scheduled' ? 'active' : ''}`}>MOVE · {move.status.replaceAll('_',' ')}</span><h3>{move.student_name} · {move.registration_number}</h3><p>{move.current_hostel}, room {move.current_room} → {move.destination_hostel}, room {move.destination_room_number}</p></div></header><p>Move out {move.agreed_move_out_date || move.requested_move_out_date} · Move in {move.agreed_move_in_date || move.requested_move_in_date}</p></article>)}</div>}</>}
+
+        {section === 'payments' && <><div className="manager-section-title"><div><span className="eyebrow">PAYMENT OVERSIGHT</span><h2>All rent and deposit records</h2><p>Pending, confirmed, and rejected reports remain visible to accommodation management.</p></div><button type="button" onClick={() => void loadPayments(1)} disabled={paymentLoading}>{paymentLoading ? 'Refreshing…' : 'Refresh'}</button></div><form className="manager-search-form" onSubmit={(event) => { event.preventDefault(); void loadPayments(1,paymentStatus,paymentQuery) }}><label>Find a student, hostel, or reference</label><div><input value={paymentQuery} onChange={(event) => setPaymentQuery(event.target.value)} placeholder="Name, registration number, hostel, or M-Pesa code"/><select value={paymentStatus} onChange={(event) => setPaymentStatus(event.target.value)}><option value="all">All statuses</option><option value="reported">Pending</option><option value="confirmed">Confirmed</option><option value="rejected">Rejected</option></select><button type="submit" disabled={paymentLoading}>Search records</button></div></form>{paymentRecords?.payments?.length ? <div className="manager-search-results">{paymentRecords.payments.map((payment) => <article className="manager-record-card" key={payment.id}><header><div><span className={`manager-record-status ${payment.status === 'confirmed' ? 'active' : ''}`}>{payment.status.toUpperCase()} · {payment.payment_type.toUpperCase()}</span><h3>{payment.student_name} · {payment.registration_number}</h3><p>{payment.hostel_name || 'Hostel'} · Room {payment.room_number || 'not recorded'} · {payment.period_label || 'Deposit'}</p></div><strong>{money(payment.amount_kes)}</strong></header><div className="manager-record-grid"><span><small>LANDLORD</small><strong>{payment.landlord_name || 'Landlord'}</strong></span><span><small>METHOD</small><strong>{payment.method?.toUpperCase()} {payment.reference ? `· ${payment.reference}` : ''}</strong></span><span><small>PAID</small><strong>{payment.paid_at}</strong></span><span><small>RECEIPT / RECORD</small><strong>{payment.receipt_number}</strong></span></div><button type="button" className="manager-mark-read" onClick={() => printHostelReceipt(payment)}>Print / save record</button></article>)}</div> : <div className="manager-empty">{paymentLoading ? 'Loading payment records…' : 'No payment records match this filter.'}</div>}{paymentRecords && <div className="manager-pagination"><span>Page {paymentPage} of {paymentRecords.pages} · {paymentRecords.total} records</span><button type="button" disabled={paymentLoading || paymentPage <= 1} onClick={() => void loadPayments(paymentPage - 1)}>Previous</button><button type="button" disabled={paymentLoading || paymentPage >= paymentRecords.pages} onClick={() => void loadPayments(paymentPage + 1)}>Next</button></div>}</>}
 
         {section === 'hostels' && <>
           <div className="manager-section-title"><div><span className="eyebrow">HOSTEL DIRECTORY</span><h2>Search verified hostels</h2><p>Look up a property by hostel name, area, or nearby landmark.</p></div></div>

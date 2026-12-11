@@ -25,6 +25,7 @@
 .student-accommodation-status.pending,.student-accommodation-status.reported,.student-accommodation-status.open,.student-accommodation-status.escalated{background:#fff4dc;color:#886623}
 .student-accommodation-status.declined,.student-accommodation-status.rejected{background:#fff0ed;color:#a84e42}
 .student-accommodation-status.in_progress{background:#edf3ff;color:#3e649d}
+.student-accommodation-status.scheduled{background:#eaf1ff;color:#3e6097}
 .student-accommodation-actions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .student-accommodation-form{display:grid;align-content:start;gap:9px;padding:13px;border:1px solid #e2eae2;border-radius:12px;background:#fff}
 .student-accommodation-form h3{margin:0;color:#294a34;font-size:12px}
@@ -46,6 +47,15 @@
 .student-roommate-invitations>article strong{color:#34563b;font-size:10px}
 .student-roommate-invitations>article small{color:#819083;font-size:9px}
 .student-roommate-invitations>article>div:last-child{display:flex;gap:6px}
+.student-payment-progress{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:8px;border-top:1px solid #edf1ed}
+.student-payment-progress>span{display:grid;gap:4px;padding:9px;border-radius:9px;background:#f6faf6}
+.student-payment-progress small{color:#78867a;font-size:8px;line-height:1.4}
+.student-payment-progress b{color:#286b3c;font-size:12px}
+.student-current-rent-period{margin:0;padding:8px 10px;border-radius:8px;background:#f1f7f1;color:#596b5d;font-size:9px;line-height:1.5}
+.student-move-form{grid-column:1/-1}
+.student-move-status>article>div:first-child{min-width:0}
+.student-roommate-status-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.student-roommate-status-list>span{padding:4px 7px;border:1px solid #e5ece5;border-radius:20px;background:#f8faf8;color:#57685b;font-size:8px}
 .student-roommate-invitations .primary-button,.student-roommate-invitations .outline-button{min-height:31px;padding:0 9px;font-size:9px}
 .student-accommodation-records>article>div{display:grid;gap:3px;min-width:0}
 .student-accommodation-records>article strong{color:#405b46;font-size:9px}
@@ -55,4 +65,4 @@
 .student-accommodation-empty>span{display:grid;width:34px;height:34px;place-items:center;border-radius:11px;background:#edf6ee;color:#397a4d;font-size:18px}
 .student-accommodation-empty h3{margin:0;color:#294a34;font-size:11px}
 .student-accommodation-empty p{max-width:360px;margin:0;color:#78867a;font-size:8px;line-height:1.5}
-@media(max-width:680px){.student-accommodation-grid,.student-accommodation-actions-grid{grid-template-columns:1fr}.student-accommodation-panel{padding:14px}.student-accommodation-panel>header{align-items:flex-start}.student-accommodation-panel>header h2{font-size:17px}}
+@media(max-width:680px){.student-accommodation-grid,.student-accommodation-actions-grid,.student-payment-progress{grid-template-columns:1fr}.student-accommodation-panel{padding:14px}.student-accommodation-panel>header{align-items:flex-start}.student-accommodation-panel>header h2{font-size:17px}.student-roommate-invitations>article{align-items:flex-start;flex-direction:column}.student-accommodation-two-fields{grid-template-columns:1fr}}
