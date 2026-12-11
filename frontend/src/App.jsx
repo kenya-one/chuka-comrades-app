@@ -2666,14 +2666,20 @@ function App() {
           </div>
         </section>
       ) : (
-        <section className={`auth-layout${managerPortalLogin ? ' manager-portal-layout' : ''}`}>
-          <div className="auth-intro">
+        <section className={`auth-layout${managerPortalLogin ? ' manager-portal-layout' : ''}${!managerPortalLogin && mode === 'signup' && authAccountType === 'user' ? ' signup-library-layout' : ''}`}>
+          <div className={`auth-intro${!managerPortalLogin && mode === 'signup' && authAccountType === 'user' ? ' signup-library-intro' : ''}`} style={!managerPortalLogin && mode === 'signup' && authAccountType === 'user' ? { '--student-library-image': `url("${publicAsset('student-library.avif')}")` } : undefined}>
             {managerPortalLogin ? <>
               <span className="eyebrow">CHUKA COMRADES · ACCOMMODATION</span>
               <h1>Student housing,<br/><em>managed with care.</em></h1>
               <p>A dedicated workspace for reviewing landlord applications and supporting student accommodation.</p>
               <div className="intro-points"><span>✓ Review landlord registrations</span><span>✓ Follow accommodation requests</span><span>✓ Keep verified hostel records up to date</span></div>
               <div className="manager-portal-crest"><img src={publicAsset('chukalogo.png')} alt="Chuka University crest"/><span>CHUKA UNIVERSITY</span></div>
+            </> : mode === 'signup' && authAccountType === 'user' ? <>
+              <div className="signup-library-brand">
+                <img src={publicAsset('chukalogo.png')} alt="Chuka University crest"/>
+                <div><span>CHUKA COMRADES STUDENT</span><h1>Student<br/><em>Library</em></h1></div>
+              </div>
+              <p>Your Chuka Comrades account opens your class, timetable and student learning resources.</p>
             </> : <>
               <span className="eyebrow">CHUKA COMRADES · NEXT GEN</span>
               <h1>Campus life,<br/><em>all connected.</em></h1>
